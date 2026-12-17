@@ -1,0 +1,32 @@
+# Blazing 5 on Cloudflare Workers Free. Nothing in here costs money.
+name = "blazing-five"
+main = "src/worker.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# public/ is served free and uncounted. Only /api/* runs Worker code.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "blazing5"
+# Fill in from `npx wrangler d1 create blazing5`.
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# Every 15 minutes; sync.ts only calls ESPN when a game is live or for the
+# 6 AM ET daily refresh. Free plan allows 5 cron triggers per account.
+[triggers]
+crons = ["*/15 * * * *"]
+
+[vars]
+# Set these after creating the Access application (Zero Trust > Access > Applications).
+ACCESS_TEAM_DOMAIN = ""   # e.g. "blazing5.cloudflareaccess.com"
+ACCESS_AUD = ""           # the application's Audience (AUD) tag
+
+[observability]
+enabled = true

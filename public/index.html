@@ -71,7 +71,7 @@
           </button>
           <div id="user-dropdown" class="hidden absolute right-0 mt-2 w-64 bg-slate-900 border border-slate-800 rounded-xl shadow-2xl py-2 z-50">
             <div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800">
-              Switch Player / View Role
+              View as player (commissioner)
             </div>
             <div id="user-dropdown-list" class="max-h-60 overflow-y-auto"></div>
           </div>
@@ -378,7 +378,7 @@
               <i class="fa-solid fa-wallet text-emerald-400"></i>
               <span>Player Balances & Running Ledger</span>
             </h3>
-            <p class="text-xs text-slate-400 mt-0.5">Running view showing $25 buy-in, bonuses/penalties, projected prize pot share, and net profit/loss per player.</p>
+            <p class="text-xs text-slate-400 mt-0.5">Running view showing <span class="buy-in-amount">$20</span> buy-in, bonuses/penalties, projected prize pot share, and net profit/loss per player.</p>
           </div>
           <div class="flex items-center space-x-2" id="admin-finances-kpis">
             <!-- KPIs rendered dynamically -->
@@ -550,7 +550,7 @@
         <button onclick="toggleRulesModal(false)" class="text-slate-400 hover:text-white">&times;</button>
       </div>
       <div class="text-xs text-slate-300 space-y-3 leading-relaxed max-h-[70vh] overflow-y-auto">
-        <p><strong>1. Buy-in:</strong> $25 entry fee per player creates the season prize pool.</p>
+        <p><strong>1. Buy-in:</strong> <span class="buy-in-amount">$20</span> entry fee per player creates the season prize pool.</p>
         <p><strong>2. 5 Weekly ATS Picks:</strong> Each participant selects 5 games against the spread each week.</p>
         <p><strong>3. The LOCK (±2 wins/losses):</strong> Exactly 1 of your 5 weekly picks MUST be designated as your LOCK. Regular picks are worth ±1, while the LOCK is worth ±2.</p>
         <p><strong>4. 🔥 Blazing Week:</strong> Each player must declare a Blazing Week once per season. During this week, ALL 5 picks become LOCKs worth ±2 each (up to 10 points). If undeclared, it defaults to Week 18.</p>
@@ -567,7 +567,8 @@
     let appState = null;
     let appStandings = [];
     let appLeaguePicks = [];
-    let currentUserId = null;
+    let currentUserId = null;   // whose view is shown (the commissioner can "view as" another player)
+    let signedInUserId = null;  // who Cloudflare Access says is signed in
     let selectedWeek = null;
     let selectedPicks = []; // Array of { gameId, pickedTeam, isLock }
 
@@ -600,8 +601,11 @@
           const isFirstLoad = !selectedWeek;
           appState = data.state;
           appStandings = data.standings;
-          if (!currentUserId && appState.users.length > 0) {
-            currentUserId = appState.users[0].id;
+          if (!signedInUserId) {
+            signedInUserId = appState.viewerId;
+          }
+          if (!currentUserId) {
+            currentUserId = appState.viewerId;
           }
           if (!selectedWeek && appState.currentWeek) {
             selectedWeek = appState.currentWeek;
@@ -657,9 +661,13 @@
       }
       document.getElementById('header-week-info').innerText = `Week ${appState.currentWeek} Active • ${appState.seasonYear} Season`;
 
-      // Render user switcher items
+      document.querySelectorAll('.buy-in-amount').forEach(el => { el.innerText = `$${appState.buyIn}`; });
+
+      // "View as" switcher: commissioner only. Players always see themselves.
+      const signedIn = appState.users.find(u => u.id === signedInUserId);
+      const canSwitch = signedIn && signedIn.role === 'admin';
       const userList = document.getElementById('user-dropdown-list');
-      userList.innerHTML = appState.users.map(u => `
+      userList.innerHTML = (canSwitch ? appState.users : []).map(u => `
         <div onclick="switchUser('${u.id}')" class="px-3 py-2 hover:bg-slate-800 cursor-pointer flex items-center justify-between text-xs ${u.id === currentUserId ? 'bg-slate-800 text-amber-300 font-bold' : 'text-slate-300'}">
           <div class="flex items-center space-x-2">
             <img src="${u.avatar}" class="w-5 h-5 rounded-full" />
@@ -671,6 +679,8 @@
     }
 
     async function switchUser(userId) {
+      const signedIn = appState.users.find(u => u.id === signedInUserId);
+      if (!signedIn || signedIn.role !== 'admin') return;
       currentUserId = userId;
       toggleUserDropdown(false);
       await loadLeagueData(true);
@@ -1408,13 +1418,8 @@
 
     // --- Standings Tab ---
     function renderStandingsTab() {
-      const totalPlayers = appState.users.length;
-      let pot = totalPlayers * 25;
-      for (const item of appState.ledger) {
-        if (item.type === 'PERFECT_6_0_BONUS' || item.type === 'SEASON_OU_6_0') pot -= Math.abs(item.amount);
-        if (item.type === 'AWFUL_0_6_PENALTY' || item.type === 'SEASON_OU_0_6') pot += Math.abs(item.amount);
-      }
-      const netPot = Math.max(0, pot);
+      // The Worker computes the pot from the season's buy-in and the ledger.
+      const netPot = appState.pot;
       const potEl = document.getElementById('pot-total-number');
       if (potEl) potEl.innerText = `$${netPot}`;
 
