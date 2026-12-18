@@ -71,7 +71,7 @@
           </button>
           <div id="user-dropdown" class="hidden absolute right-0 mt-2 w-64 bg-slate-900 border border-slate-800 rounded-xl shadow-2xl py-2 z-50">
             <div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800">
-              Switch Player / View Role
+              View as player (commissioner)
             </div>
             <div id="user-dropdown-list" class="max-h-60 overflow-y-auto"></div>
           </div>
@@ -296,6 +296,9 @@
       </div>
 
       <!-- Standings View: Mobile Cards (visible < md) & Full Table (visible >= md) -->
+      <!-- Skoldier of the Year -->
+      <div id="standings-extras" class="space-y-3"></div>
+
       <!-- Mobile Standings Cards -->
       <div class="md:hidden space-y-2.5" id="standings-mobile-cards"></div>
 
@@ -332,6 +335,12 @@
         </div>
         <div id="season-ou-status-pill" class="px-3 py-1.5 rounded-xl border text-xs font-bold"></div>
       </div>
+
+      <!-- Commissioner: win-total lines (until O/U picks open) -->
+      <div id="season-ou-lines-editor" class="hidden bg-slate-900 rounded-2xl border border-amber-800/60 p-4 space-y-3"></div>
+
+      <!-- Your Season O/U picks (while the window is open) -->
+      <div id="season-ou-pick-form" class="hidden bg-slate-900 rounded-2xl border border-cyan-800/60 p-4 space-y-3"></div>
 
       <!-- League Members' Season O/U Submissions -->
       <div class="space-y-3">
@@ -378,11 +387,22 @@
               <i class="fa-solid fa-wallet text-emerald-400"></i>
               <span>Player Balances & Running Ledger</span>
             </h3>
-            <p class="text-xs text-slate-400 mt-0.5">Running view showing $25 buy-in, bonuses/penalties, projected prize pot share, and net profit/loss per player.</p>
+            <p class="text-xs text-slate-400 mt-0.5">Running view showing <span class="buy-in-amount">(not set)</span> buy-in, bonuses/penalties, projected prize pot share, and net profit/loss per player.</p>
           </div>
           <div class="flex items-center space-x-2" id="admin-finances-kpis">
             <!-- KPIs rendered dynamically -->
           </div>
+        </div>
+
+        <!-- Season money settings (commissioner) -->
+        <div class="flex flex-wrap items-end gap-3 text-xs">
+          <label class="flex flex-col gap-1 text-slate-400">Buy-in per player ($)
+            <input id="setting-buy-in" type="number" min="0" step="1" inputmode="numeric" class="w-28 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-100" />
+          </label>
+          <label class="flex flex-col gap-1 text-slate-400">5-0 bounty / 0-5 penalty ($)
+            <input id="setting-bonus" type="number" min="0" step="1" inputmode="numeric" class="w-28 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-100" />
+          </label>
+          <button onclick="adminSaveMoneySettings()" class="px-3 py-1.5 rounded-lg font-bold bg-emerald-600 hover:bg-emerald-500 text-white">Save amounts</button>
         </div>
 
         <!-- Mobile Commissioner Financial Cards (< md) -->
@@ -470,17 +490,17 @@
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2" id="admin-18-week-grid"></div>
       </div>
 
-      <!-- 18-Week Unlock & Opening Schedule (Tuesday Midnight ET Rule) -->
+      <!-- 18-Week Unlock & Opening Schedule (Thursday Morning ET Rule) -->
       <div class="bg-slate-900 p-4 sm:p-6 rounded-2xl border border-slate-800 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
           <div>
             <h3 class="font-bold text-slate-100 text-sm flex items-center space-x-2">
               <i class="fa-solid fa-calendar-check text-cyan-400"></i>
-              <span>18-Week Opening Schedule (Tuesday Midnight Eastern Rule)</span>
+              <span>18-Week Opening Schedule (Thursday Morning Eastern Rule)</span>
             </h3>
-            <p class="text-xs text-slate-400 mt-0.5">Spreads and picks unlock automatically each Tuesday at 12:00 AM ET. Commissioner can force-unlock early for advance lines if desired.</p>
+            <p class="text-xs text-slate-400 mt-0.5">Spreads and picks unlock automatically each Thursday at 6:00 AM ET. Commissioner can force-unlock early for advance lines if desired.</p>
           </div>
-          <span class="text-xs font-mono text-cyan-400 bg-cyan-950/60 px-2.5 py-1 rounded-xl border border-cyan-800 font-bold self-start sm:self-auto">Rule: Tuesday 12:00 AM ET</span>
+          <span class="text-xs font-mono text-cyan-400 bg-cyan-950/60 px-2.5 py-1 rounded-xl border border-cyan-800 font-bold self-start sm:self-auto">Rule: Thursday 6:00 AM ET</span>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2" id="admin-week-unlock-grid"></div>
       </div>
@@ -499,8 +519,21 @@
 
       <!-- Spread & Score Overrides -->
       <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 sm:p-6 space-y-4 shadow-xl">
-        <h3 class="font-bold text-slate-100 text-sm">Game Spread & Status Overrides</h3>
+        <h3 class="font-bold text-slate-100 text-sm">Games, Lines & Scores</h3>
+        <p class="text-xs text-slate-400">Lines and scores follow ESPN live. Setting a line here pins it. Hand-entered games (CFP and so on) need their scores entered here.</p>
         <div class="divide-y divide-slate-800" id="admin-game-override-list"></div>
+
+        <div class="border-t border-slate-800 pt-4 space-y-2">
+          <h4 class="font-bold text-slate-200 text-xs uppercase tracking-wider">Add a game by hand</h4>
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs">
+            <label class="flex flex-col gap-1 text-slate-400">Week<input id="new-game-week" type="number" min="1" max="18" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-100" /></label>
+            <label class="flex flex-col gap-1 text-slate-400 sm:col-span-1">Away team<input id="new-game-away" type="text" placeholder="Army" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-100" /></label>
+            <label class="flex flex-col gap-1 text-slate-400 sm:col-span-1">Home team<input id="new-game-home" type="text" placeholder="Navy" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-100" /></label>
+            <label class="flex flex-col gap-1 text-slate-400 sm:col-span-2">Kickoff (your time)<input id="new-game-kickoff" type="datetime-local" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-100" /></label>
+            <label class="flex flex-col gap-1 text-slate-400">Home line<input id="new-game-spread" type="number" step="0.5" placeholder="-2.5" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-100" /></label>
+          </div>
+          <button onclick="adminAddGame()" class="px-3 py-1.5 rounded-lg font-bold text-xs bg-emerald-600 hover:bg-emerald-500 text-white">Add game</button>
+        </div>
       </div>
     </div>
   </main>
@@ -532,7 +565,7 @@
   <div id="modal-featured-game" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-xl w-full p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <div class="font-bold text-slate-100 text-sm">Select Must-Pick Featured Game</div>
+        <div class="font-bold text-slate-100 text-sm">Must-Pick Games</div>
         <button onclick="closeFeaturedPickerModal()" class="text-slate-400 hover:text-white">&times;</button>
       </div>
       <div id="modal-featured-game-list" class="space-y-2 max-h-96 overflow-y-auto"></div>
@@ -550,14 +583,15 @@
         <button onclick="toggleRulesModal(false)" class="text-slate-400 hover:text-white">&times;</button>
       </div>
       <div class="text-xs text-slate-300 space-y-3 leading-relaxed max-h-[70vh] overflow-y-auto">
-        <p><strong>1. Buy-in:</strong> $25 entry fee per player creates the season prize pool.</p>
-        <p><strong>2. 5 Weekly ATS Picks:</strong> Each participant selects 5 games against the spread each week.</p>
-        <p><strong>3. The LOCK (±2 wins/losses):</strong> Exactly 1 of your 5 weekly picks MUST be designated as your LOCK. Regular picks are worth ±1, while the LOCK is worth ±2.</p>
-        <p><strong>4. 🔥 Blazing Week:</strong> Each player must declare a Blazing Week once per season. During this week, ALL 5 picks become LOCKs worth ±2 each (up to 10 points). If undeclared, it defaults to Week 18.</p>
-        <p><strong>5. Must-Pick Game:</strong> Each week has 1 mandatory featured game that EVERY participant must include in their 5 selections. An assigned player chooses this game.</p>
-        <p><strong>6. Perfect Week Bounty:</strong> Going 6-0 (or 5-0) earns a +$5 cash bounty from the pot. A 0-6 winless week pays a $5 penalty into the pot.</p>
-        <p><strong>7. Season Over/Under:</strong> 5 team win total picks (1 Lock) selected before Week 1 kickoff.</p>
-        <p><strong>8. Payouts:</strong> 1st: 50%, 2nd: 25%, 3rd: 12.5%, 4th: 7.5%, 5th: 5%.</p>
+        <p><strong>1. Weekly picks:</strong> Pick 5 games against the spread. Make one your <strong>LOCK</strong>, worth 2 wins or 2 losses. Picks open Thursday at 6:00 AM ET. Lines come from ESPN and freeze 2 hours before kickoff; every line ends in .5, so there are no pushes.</p>
+        <p><strong>2. Must-pick games:</strong> Each week a rotating member chooses a featured game everyone must include. Some weeks the commissioner sets must-pick groups instead, such as "pick at least 1 of these" or Thanksgiving's Entrees (2), Sides (2) and Desserts (1).</p>
+        <p><strong>3. Missed picks:</strong> Each pick is due before its game kicks off, and you can pick any game that hasn't started yet. A missed pick is an automatic loss (a missed Lock counts 2), and so is a must-pick slot you can no longer fill.</p>
+        <p><strong>4. 🔥 Blazing Week:</strong> Declare one Blazing Week, once and only once. All 5 picks become LOCKs worth 2 each. If you never declare one, it's week 18.</p>
+        <p><strong>5. Season over/under:</strong> Pick 5 season win totals, one of them your LOCK (worth 2). Picks open 2 days before the season's first kickoff, when the lines are fixed, and close at that kickoff.</p>
+        <p><strong>6. Pay:</strong> Buy-in is <span class="buy-in-amount">(not set)</span>. A 6-0 week (10-0 in your Blazing Week) or a 6-0 season over/under adds <span class="bonus-amount">(not set)</span> to your winnings; 0-6 (or 0-10) puts <span class="bonus-amount">(not set)</span> into the pot.</p>
+        <p><strong>7. Standings & payouts:</strong> Ranked on final record. The remaining pot pays 1st 50%, 2nd 25%, 3rd 12.5%, 4th 7.5%, 5th 5%.</p>
+        <p><strong>8. Tiebreakers:</strong> First, Lock record (weekly and season Locks). Players still tied share the place and split its payouts: a two-way tie for 1st splits the 1st and 2nd place shares, and the next player is 3rd.</p>
+        <p><strong>9. 🟣 Skoldier of the Year:</strong> Whoever picks the Minnesota Vikings in Season O/U, over or under, win or lose (a Lock counts 2). Not a separate game; it doesn't change your record.</p>
       </div>
     </div>
   </div>
@@ -566,8 +600,12 @@
   <script>
     let appState = null;
     let appStandings = [];
+    let appSkoldier = null;
     let appLeaguePicks = [];
-    let currentUserId = null;
+    // Escape every server value put into HTML (text or attribute). Names and avatars are player-controlled.
+    const escHtml = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+    let currentUserId = null;   // whose view is shown (the commissioner can "view as" another player)
+    let signedInUserId = null;  // who Cloudflare Access says is signed in
     let selectedWeek = null;
     let selectedPicks = []; // Array of { gameId, pickedTeam, isLock }
 
@@ -583,6 +621,7 @@
           if (data.success) {
             appState = data.state;
             appStandings = data.standings;
+            appSkoldier = data.skoldier || null;
             renderApp();
           }
         } catch (e) {
@@ -600,8 +639,12 @@
           const isFirstLoad = !selectedWeek;
           appState = data.state;
           appStandings = data.standings;
-          if (!currentUserId && appState.users.length > 0) {
-            currentUserId = appState.users[0].id;
+          appSkoldier = data.skoldier || null;
+          if (!signedInUserId) {
+            signedInUserId = appState.viewerId;
+          }
+          if (!currentUserId) {
+            currentUserId = appState.viewerId;
           }
           if (!selectedWeek && appState.currentWeek) {
             selectedWeek = appState.currentWeek;
@@ -613,7 +656,7 @@
             selectedPicks = existing.map(p => ({
               gameId: p.gameId,
               pickedTeam: p.pickedTeam,
-              isLock: p.isLock
+              isLock: p.isBlazingWeek ? !!p.markedLock : p.isLock // Blazing makes all 5 Locks; keep the player's own
             }));
           }
         }
@@ -657,13 +700,23 @@
       }
       document.getElementById('header-week-info').innerText = `Week ${appState.currentWeek} Active • ${appState.seasonYear} Season`;
 
-      // Render user switcher items
+      const money = v => (v === null || v === undefined) ? '(not set)' : `$${v}`;
+      document.querySelectorAll('.buy-in-amount').forEach(el => { el.innerText = money(appState.buyIn); });
+      document.querySelectorAll('.bonus-amount').forEach(el => { el.innerText = money(appState.bonusAmount); });
+      const buyInInput = document.getElementById('setting-buy-in');
+      const bonusInput = document.getElementById('setting-bonus');
+      if (buyInInput && document.activeElement !== buyInInput) buyInInput.value = appState.buyIn ?? '';
+      if (bonusInput && document.activeElement !== bonusInput) bonusInput.value = appState.bonusAmount ?? '';
+
+      // "View as" switcher: commissioner only. Players always see themselves.
+      const signedIn = appState.users.find(u => u.id === signedInUserId);
+      const canSwitch = signedIn && signedIn.role === 'admin';
       const userList = document.getElementById('user-dropdown-list');
-      userList.innerHTML = appState.users.map(u => `
+      userList.innerHTML = (canSwitch ? appState.users : []).map(u => `
         <div onclick="switchUser('${u.id}')" class="px-3 py-2 hover:bg-slate-800 cursor-pointer flex items-center justify-between text-xs ${u.id === currentUserId ? 'bg-slate-800 text-amber-300 font-bold' : 'text-slate-300'}">
           <div class="flex items-center space-x-2">
-            <img src="${u.avatar}" class="w-5 h-5 rounded-full" />
-            <span>${u.name}</span>
+            <img src="${escHtml(u.avatar)}" class="w-5 h-5 rounded-full" />
+            <span>${escHtml(u.name)}</span>
           </div>
           <span class="text-[9px] uppercase px-1 py-0.5 rounded ${u.role === 'admin' ? 'bg-amber-950 text-amber-400' : 'bg-slate-800 text-slate-500'}">${u.role}</span>
         </div>
@@ -671,6 +724,8 @@
     }
 
     async function switchUser(userId) {
+      const signedIn = appState.users.find(u => u.id === signedInUserId);
+      if (!signedIn || signedIn.role !== 'admin') return;
       currentUserId = userId;
       toggleUserDropdown(false);
       await loadLeagueData(true);
@@ -728,7 +783,7 @@
     function renderPicksTab() {
       const weekStatus = (appState.weekStatuses && appState.weekStatuses[selectedWeek]) || {};
       const isWeekUnlocked = weekStatus.isUnlocked !== false;
-      const unlockFormatted = weekStatus.fullFormatted || weekStatus.unlockFormatted || 'Tuesday midnight ET';
+      const unlockFormatted = weekStatus.fullFormatted || weekStatus.unlockFormatted || 'Thursday 6:00 AM ET';
 
       document.getElementById('picks-title').innerText = `NFL Week ${selectedWeek} Lines & Picks`;
 
@@ -740,14 +795,14 @@
         return `
           <button onclick="selectWeek(${w})" class="px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center space-x-1 ${selectedWeek === w ? 'bg-rose-600 text-white shadow-md' : (w === appState.currentWeek ? 'bg-slate-800 text-amber-300 border border-amber-500/50' : 'bg-slate-850 text-slate-400 hover:text-slate-200')}">
             <span>W${w}</span>
-            ${!isUnl ? '<span class="text-[9px] text-amber-400" title="Locked until Tuesday midnight ET">🔒</span>' : ''}
+            ${!isUnl ? '<span class="text-[9px] text-amber-400" title="Locked until Thursday 6:00 AM ET">🔒</span>' : ''}
           </button>
         `;
       }).join('');
 
       // Featured Must-Pick Game
       const weekCfg = appState.weeklyConfigs[selectedWeek] || {};
-      const featGame = appState.games.find(g => g.id === weekCfg.featuredGameId);
+      const groups = weekGroups(selectedWeek);
       const featPicker = appState.users.find(u => u.id === weekCfg.featuredPickerId);
       const currentUser = appState.users.find(u => u.id === currentUserId);
       const isAdmin = currentUser && currentUser.role === 'admin';
@@ -759,10 +814,14 @@
             <span>Must-Pick Game & Spreads unlock on ${unlockFormatted}</span>
           </span>
         `;
-      } else if (featGame) {
-        document.getElementById('featured-game-summary').innerHTML = `
-          <span>${featGame.awayTeam.name} (${featGame.awaySpread > 0 ? '+' : ''}${featGame.awaySpread}) @ ${featGame.homeTeam.name} (${featGame.homeSpread > 0 ? '+' : ''}${featGame.homeSpread})</span>
-        `;
+      } else if (groups.length) {
+        const sp = (v) => v == null ? '' : ` (${v > 0 ? '+' : ''}${v})`;
+        const one = (g) => `${escHtml(g.awayTeam.name)}${sp(g.awaySpread)} @ ${escHtml(g.homeTeam.name)}${sp(g.homeSpread)}`;
+        document.getElementById('featured-game-summary').innerHTML = `<div class="flex flex-col gap-0.5">${groups.map(gr =>
+          gr.games.length === 1 && groups.length === 1
+            ? `<span>${one(gr.games[0])}</span>`
+            : `<span><span class="text-amber-300">${escHtml(gr.name)}</span> <span class="text-slate-400 text-xs">(pick at least ${gr.minPicks})</span>: ${gr.games.map(one).join(' · ')}</span>`
+        ).join('')}</div>`;
       } else {
         document.getElementById('featured-game-summary').innerHTML = `<span class="text-rose-400 italic">No featured game selected yet for Week ${selectedWeek}</span>`;
       }
@@ -774,14 +833,14 @@
           <span>Must-Pick Chooser:</span>
           <select onchange="updateFeaturedPickerFromPicks(this.value)" class="bg-slate-900 border border-amber-500 text-amber-300 text-xs rounded px-2 py-0.5 font-bold">
             <option value="">-- Commissioner Pick --</option>
-            ${appState.users.map(u => `<option value="${u.id}" ${u.id === weekCfg.featuredPickerId ? 'selected' : ''}>${u.name}</option>`).join('')}
+            ${appState.users.map(u => `<option value="${u.id}" ${u.id === weekCfg.featuredPickerId ? 'selected' : ''}>${escHtml(u.name)}</option>`).join('')}
           </select>
           <span class="text-slate-500">• Must be included in everyone's 5 picks!</span>
         `;
       } else {
         pickerControls.innerHTML = `
           <span>Must-Pick Chooser:</span>
-          <strong class="text-amber-300">${featPicker ? featPicker.name : 'Commissioner'}</strong>
+          <strong class="text-amber-300">${escHtml(featPicker ? featPicker.name : 'Commissioner')}</strong>
           <span class="text-slate-500">• Must be included in everyone's 5 picks!</span>
         `;
       }
@@ -821,7 +880,7 @@
       const weekGames = appState.games.filter(g => g.week === selectedWeek);
       const container = document.getElementById('matchups-container');
 
-      // Top banner if week is locked until Tuesday midnight ET
+      // Top banner if week is locked until Thursday 6:00 AM ET
       let topBannerHtml = '';
       if (!isWeekUnlocked) {
         topBannerHtml = `
@@ -832,7 +891,7 @@
               </div>
               <div>
                 <h4 class="font-bold text-sm text-amber-300 flex items-center space-x-2">
-                  <span>Week ${selectedWeek} Opens Tuesday Midnight Eastern</span>
+                  <span>Week ${selectedWeek} Opens Thursday Morning Eastern</span>
                   <span class="px-2 py-0.5 rounded text-[9px] font-black uppercase bg-amber-900 text-amber-300 border border-amber-700">Picks Locked</span>
                 </h4>
                 <p class="text-xs text-amber-400/80 mt-0.5">Spreads and weekly pick submissions unlock on <strong>${unlockFormatted}</strong>.</p>
@@ -840,14 +899,15 @@
             </div>
             <div class="text-xs font-mono text-amber-300 shrink-0 bg-slate-950/70 px-3 py-1.5 rounded-xl border border-slate-800 flex items-center space-x-1.5 self-start sm:self-auto">
               <i class="fa-solid fa-clock text-amber-400 text-[10px]"></i>
-              <span>Opens: ${weekStatus.unlockFormatted || 'Tue 12:00 AM ET'}</span>
+              <span>Opens: ${weekStatus.unlockFormatted || 'Thu 6:00 AM ET'}</span>
             </div>
           </div>
         `;
       }
 
       container.innerHTML = topBannerHtml + weekGames.map(game => {
-        const isFeatured = game.id === weekCfg.featuredGameId;
+        const isFeatured = !!game.pickGroup;
+        const groupName = isFeatured ? ((weekGroups(selectedWeek).find(g => g.key === game.pickGroup) || {}).name || 'Must-Pick') : '';
         const awayPicked = selectedPicks.some(p => p.gameId === game.id && p.pickedTeam === 'away');
         const homePicked = selectedPicks.some(p => p.gameId === game.id && p.pickedTeam === 'home');
         const pickObj = selectedPicks.find(p => p.gameId === game.id);
@@ -864,7 +924,7 @@
           <div class="bg-slate-900 rounded-2xl border ${isLock || (pickObj && isUserBlazing) ? 'border-amber-500 ring-2 ring-amber-400/40 bg-gradient-to-br from-slate-900 via-amber-950/20 to-slate-900 shadow-xl shadow-amber-950/30' : (isFeatured ? 'border-amber-500/70 bg-gradient-to-r from-slate-900 to-amber-950/20' : 'border-slate-800')} p-3.5 shadow-xl transition space-y-3">
             <div class="flex items-center justify-between text-[11px] text-slate-400">
               <div class="flex items-center space-x-2">
-                ${isFeatured ? '<span class="px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 font-black text-[9px] uppercase"><i class="fa-solid fa-star"></i> Featured Must-Pick</span>' : ''}
+                ${isFeatured ? '<span class="px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 font-black text-[9px] uppercase"><i class="fa-solid fa-star"></i> ' + escHtml(groupName) + '</span>' : ''}
                 ${isLock || (pickObj && isUserBlazing) ? '<span class="px-2 py-0.5 rounded bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 font-black text-[9px] uppercase tracking-wider shadow flex items-center space-x-1"><i class="fa-solid fa-lock"></i><span>YOUR LOCK (±2)</span></span>' : ''}
                 <span>${new Date(game.kickoffTime).toLocaleString([], {weekday: 'short', month: 'numeric', day: 'numeric', hour: '2-digit', minute:'2-digit'})}</span>
               </div>
@@ -890,18 +950,18 @@
             ${(isWeekUnlocked && (game.status === 'final' || game.status === 'in_progress')) ? `
               <div class="bg-slate-950/70 p-2 rounded-xl border border-slate-800/80 flex items-center justify-around text-xs font-bold text-slate-200">
                 <div class="flex items-center space-x-2">
-                  <span class="text-slate-300">${game.awayTeam.name}</span>
+                  <span class="text-slate-300">${escHtml(game.awayTeam.name)}</span>
                   <span class="text-base font-black text-amber-400 font-mono">${game.awayScore ?? 0}</span>
                 </div>
                 <div class="text-center">
                   <span class="text-[10px] uppercase px-2 py-0.5 rounded ${game.status === 'final' ? 'bg-slate-800 text-slate-300 font-semibold' : 'bg-amber-950 text-amber-300 border border-amber-800 font-black animate-pulse'}">
-                    ${game.status === 'final' ? 'Final Score' : (game.liveClockDetail || 'Live')}
+                    ${game.status === 'final' ? 'Final Score' : escHtml(game.liveClockDetail || 'Live')}
                   </span>
                   ${game.lastLiveSync ? '<div class="text-[9px] text-slate-500 font-mono mt-0.5">ESPN Live</div>' : ''}
                 </div>
                 <div class="flex items-center space-x-2">
                   <span class="text-base font-black text-amber-400 font-mono">${game.homeScore ?? 0}</span>
-                  <span class="text-slate-300">${game.homeTeam.name}</span>
+                  <span class="text-slate-300">${escHtml(game.homeTeam.name)}</span>
                 </div>
               </div>
             ` : ''}
@@ -909,28 +969,28 @@
             <!-- Team Pick Buttons -->
             <div class="grid grid-cols-2 gap-2">
               <!-- Away -->
-              <button onclick="togglePick('${game.id}', 'away')" ${isPickDisabled ? `disabled title="${!isWeekUnlocked ? 'Spreads and picks unlock Tuesday midnight Eastern' : 'Game already kicked off'}"` : ''} class="p-3 sm:p-3.5 rounded-xl border text-left flex items-center justify-between transition touch-manipulation active:scale-[0.98] ${isPickDisabled ? 'opacity-80 cursor-not-allowed' : ''} ${awayPicked ? 'bg-rose-950/90 border-rose-600 text-white shadow-md ring-1 ring-rose-500/50' : 'bg-slate-850 border-slate-750 text-slate-200 hover:border-slate-600'}">
+              <button onclick="togglePick('${game.id}', 'away')" ${isPickDisabled ? `disabled title="${!isWeekUnlocked ? 'Spreads and picks unlock Thursday 6:00 AM Eastern' : 'Game already kicked off'}"` : ''} class="p-3 sm:p-3.5 rounded-xl border text-left flex items-center justify-between transition touch-manipulation active:scale-[0.98] ${isPickDisabled ? 'opacity-80 cursor-not-allowed' : ''} ${awayPicked ? 'bg-rose-950/90 border-rose-600 text-white shadow-md ring-1 ring-rose-500/50' : 'bg-slate-850 border-slate-750 text-slate-200 hover:border-slate-600'}">
                 <div class="flex items-center space-x-2 min-w-0">
-                  <img src="${game.awayTeam.logo}" class="w-6 h-6 sm:w-7 sm:h-7 object-contain shrink-0" />
-                  <span class="font-bold text-xs sm:text-sm truncate">${game.awayTeam.name}</span>
+                  <img src="${escHtml(game.awayTeam.logo)}" class="w-6 h-6 sm:w-7 sm:h-7 object-contain shrink-0" />
+                  <span class="font-bold text-xs sm:text-sm truncate">${escHtml(game.awayTeam.name)}</span>
                 </div>
                 ${isWeekUnlocked && game.awaySpread !== null ? `
                   <span class="font-black text-xs sm:text-sm font-mono ml-2 shrink-0 ${game.awaySpread > 0 ? 'text-amber-400' : 'text-slate-300'}">${game.awaySpread > 0 ? '+' : ''}${game.awaySpread}</span>
                 ` : `
-                  <span class="text-[9px] sm:text-[10px] text-amber-400/90 font-mono italic shrink-0">Opens Tue 12 AM</span>
+                  <span class="text-[9px] sm:text-[10px] text-amber-400/90 font-mono italic shrink-0">Opens Thu 6 AM</span>
                 `}
               </button>
 
               <!-- Home -->
-              <button onclick="togglePick('${game.id}', 'home')" ${isPickDisabled ? `disabled title="${!isWeekUnlocked ? 'Spreads and picks unlock Tuesday midnight Eastern' : 'Game already kicked off'}"` : ''} class="p-3 sm:p-3.5 rounded-xl border text-left flex items-center justify-between transition touch-manipulation active:scale-[0.98] ${isPickDisabled ? 'opacity-80 cursor-not-allowed' : ''} ${homePicked ? 'bg-rose-950/90 border-rose-600 text-white shadow-md ring-1 ring-rose-500/50' : 'bg-slate-850 border-slate-750 text-slate-200 hover:border-slate-600'}">
+              <button onclick="togglePick('${game.id}', 'home')" ${isPickDisabled ? `disabled title="${!isWeekUnlocked ? 'Spreads and picks unlock Thursday 6:00 AM Eastern' : 'Game already kicked off'}"` : ''} class="p-3 sm:p-3.5 rounded-xl border text-left flex items-center justify-between transition touch-manipulation active:scale-[0.98] ${isPickDisabled ? 'opacity-80 cursor-not-allowed' : ''} ${homePicked ? 'bg-rose-950/90 border-rose-600 text-white shadow-md ring-1 ring-rose-500/50' : 'bg-slate-850 border-slate-750 text-slate-200 hover:border-slate-600'}">
                 <div class="flex items-center space-x-2 min-w-0">
-                  <img src="${game.homeTeam.logo}" class="w-6 h-6 sm:w-7 sm:h-7 object-contain shrink-0" />
-                  <span class="font-bold text-xs sm:text-sm truncate">${game.homeTeam.name}</span>
+                  <img src="${escHtml(game.homeTeam.logo)}" class="w-6 h-6 sm:w-7 sm:h-7 object-contain shrink-0" />
+                  <span class="font-bold text-xs sm:text-sm truncate">${escHtml(game.homeTeam.name)}</span>
                 </div>
                 ${isWeekUnlocked && game.homeSpread !== null ? `
                   <span class="font-black text-xs sm:text-sm font-mono ml-2 shrink-0 ${game.homeSpread > 0 ? 'text-amber-400' : 'text-slate-300'}">${game.homeSpread > 0 ? '+' : ''}${game.homeSpread}</span>
                 ` : `
-                  <span class="text-[9px] sm:text-[10px] text-amber-400/90 font-mono italic shrink-0">Opens Tue 12 AM</span>
+                  <span class="text-[9px] sm:text-[10px] text-amber-400/90 font-mono italic shrink-0">Opens Thu 6 AM</span>
                 `}
               </button>
             </div>
@@ -976,7 +1036,7 @@
               <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500">
                 <div class="flex items-center space-x-1.5">
                   <i class="fa-solid fa-lock text-[10px] text-amber-400"></i>
-                  <span>Spreads and picks unlock Tuesday midnight Eastern (${weekStatus.unlockFormatted || 'Tue 12:00 AM ET'})</span>
+                  <span>Spreads and picks unlock Thursday 6:00 AM Eastern (${weekStatus.unlockFormatted || 'Thu 6:00 AM ET'})</span>
                 </div>
                 <span class="text-[10px] text-amber-500 font-mono uppercase font-bold">Upcoming Week</span>
               </div>
@@ -989,22 +1049,22 @@
                 <div class="grid grid-cols-2 gap-2 text-[11px]">
                   <!-- Away selections -->
                   <div class="bg-slate-850/80 p-2 rounded-lg border border-slate-800/80">
-                    <div class="font-bold text-[10px] text-slate-400 mb-1 truncate">${game.awayTeam.name} (${game.awaySpread > 0 ? '+' : ''}${game.awaySpread}):</div>
+                    <div class="font-bold text-[10px] text-slate-400 mb-1 truncate">${escHtml(game.awayTeam.name)} (${game.awaySpread > 0 ? '+' : ''}${game.awaySpread}):</div>
                     ${awayPicks.length > 0 ? awayPicks.map(p => `
                       <span class="inline-flex items-center space-x-1 bg-slate-800 px-1.5 py-0.5 rounded text-[10px] mr-1 mb-1 border ${p.isLock ? 'border-amber-500 text-amber-300 font-bold' : 'border-slate-700 text-slate-300'}">
-                        <img src="${p.userAvatar}" class="w-3.5 h-3.5 rounded-full" />
-                        <span>${p.userName.split(' ')[0]}</span>
+                        <img src="${escHtml(p.userAvatar)}" class="w-3.5 h-3.5 rounded-full" />
+                        <span>${escHtml(p.userName.split(' ')[0])}</span>
                         ${p.isLock ? '<span class="text-amber-400">🔒</span>' : ''}
                       </span>
                     `).join('') : '<span class="text-slate-600 italic text-[10px]">No picks</span>'}
                   </div>
                   <!-- Home selections -->
                   <div class="bg-slate-850/80 p-2 rounded-lg border border-slate-800/80">
-                    <div class="font-bold text-[10px] text-slate-400 mb-1 truncate">${game.homeTeam.name} (${game.homeSpread > 0 ? '+' : ''}${game.homeSpread}):</div>
+                    <div class="font-bold text-[10px] text-slate-400 mb-1 truncate">${escHtml(game.homeTeam.name)} (${game.homeSpread > 0 ? '+' : ''}${game.homeSpread}):</div>
                     ${homePicks.length > 0 ? homePicks.map(p => `
                       <span class="inline-flex items-center space-x-1 bg-slate-800 px-1.5 py-0.5 rounded text-[10px] mr-1 mb-1 border ${p.isLock ? 'border-amber-500 text-amber-300 font-bold' : 'border-slate-700 text-slate-300'}">
-                        <img src="${p.userAvatar}" class="w-3.5 h-3.5 rounded-full" />
-                        <span>${p.userName.split(' ')[0]}</span>
+                        <img src="${escHtml(p.userAvatar)}" class="w-3.5 h-3.5 rounded-full" />
+                        <span>${escHtml(p.userName.split(' ')[0])}</span>
                         ${p.isLock ? '<span class="text-amber-400">🔒</span>' : ''}
                       </span>
                     `).join('') : '<span class="text-slate-600 italic text-[10px]">No picks</span>'}
@@ -1036,7 +1096,7 @@
       selectedPicks = existing.map(p => ({
         gameId: p.gameId,
         pickedTeam: p.pickedTeam,
-        isLock: p.isLock
+        isLock: p.isBlazingWeek ? !!p.markedLock : p.isLock // Blazing makes all 5 Locks; keep the player's own
       }));
       renderPicksTab();
     }
@@ -1044,7 +1104,7 @@
     function togglePick(gameId, pickedTeam) {
       const weekStatus = (appState.weekStatuses && appState.weekStatuses[selectedWeek]) || {};
       if (weekStatus.isUnlocked === false) {
-        notify('error', `Week ${selectedWeek} picks and spreads unlock Tuesday midnight Eastern (${weekStatus.fullFormatted || 'Tuesday 12:00 AM ET'}).`);
+        notify('error', `Week ${selectedWeek} picks and spreads unlock Thursday 6:00 AM Eastern (${weekStatus.fullFormatted || 'Thursday 6:00 AM ET'}).`);
         return;
       }
 
@@ -1098,10 +1158,10 @@
           <div class="bg-slate-850 p-4 rounded-2xl border ${isViewer ? 'border-rose-500/70 bg-gradient-to-r from-slate-850 to-rose-950/20' : 'border-slate-800'} space-y-3 shadow-lg">
             <div class="flex items-center justify-between border-b border-slate-800 pb-2">
               <div class="flex items-center space-x-2.5">
-                <img src="${u.avatar}" class="w-8 h-8 rounded-full border border-slate-700" />
+                <img src="${escHtml(u.avatar)}" class="w-8 h-8 rounded-full border border-slate-700" />
                 <div>
                   <div class="flex items-center space-x-2">
-                    <span class="font-bold text-sm text-slate-100">${u.name}</span>
+                    <span class="font-bold text-sm text-slate-100">${escHtml(u.name)}</span>
                     ${isViewer ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase bg-rose-600 text-white">YOU</span>' : ''}
                     ${isBlazing ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase bg-rose-950 text-rose-300 border border-rose-800">🔥 Blazing Week</span>' : ''}
                   </div>
@@ -1136,7 +1196,7 @@
                       <div class="font-bold text-xs min-h-[32px] flex items-center">
                         ${revealed ? `
                           <div class="flex items-center space-x-1.5">
-                            <span class="font-bold ${isWin ? 'text-emerald-300' : (isLoss ? 'text-rose-300' : 'text-slate-100')}">${p.pickedTeamName}</span>
+                            <span class="font-bold ${isWin ? 'text-emerald-300' : (isLoss ? 'text-rose-300' : 'text-slate-100')}">${escHtml(p.pickedTeamName)}</span>
                             <span class="font-mono text-amber-400">${p.lockedSpread > 0 ? '+' : ''}${p.lockedSpread}</span>
                           </div>
                         ` : `
@@ -1209,7 +1269,7 @@
       const isUserBlazing = user && (user.blazingWeekUsed === selectedWeek || (selectedWeek === 18 && user.blazingWeekUsed === null));
       const weekStatus = (appState.weekStatuses && appState.weekStatuses[selectedWeek]) || {};
       const isWeekUnlocked = weekStatus.isUnlocked !== false;
-      const unlockFormatted = weekStatus.fullFormatted || weekStatus.unlockFormatted || 'Tuesday midnight ET';
+      const unlockFormatted = weekStatus.fullFormatted || weekStatus.unlockFormatted || 'Thursday 6:00 AM ET';
 
       // Desktop slip badges
       document.getElementById('slip-count-badge').innerText = `${selectedPicks.length}/5 Selected`;
@@ -1252,14 +1312,14 @@
           if (!game) return '';
           const team = p.pickedTeam === 'home' ? game.homeTeam : game.awayTeam;
           const spread = p.pickedTeam === 'home' ? game.homeSpread : game.awaySpread;
-          const isFeat = game.id === weekCfg.featuredGameId;
+          const isFeat = !!game.pickGroup;
           const isThisLock = p.isLock || isUserBlazing;
 
           return `
             <div class="bg-slate-850 p-2.5 rounded-xl border ${isThisLock ? 'border-amber-500/80 bg-gradient-to-r from-slate-850 via-slate-850 to-amber-950/20 shadow-md ring-1 ring-amber-400/30' : 'border-slate-750'} flex items-center justify-between gap-2 transition">
               <div class="min-w-0">
                 <div class="font-bold text-slate-100 truncate flex items-center space-x-1.5">
-                  <span class="truncate">${team.name}</span>
+                  <span class="truncate">${escHtml(team.name)}</span>
                   <span class="text-amber-400 font-mono shrink-0">${spread > 0 ? '+' : ''}${spread}</span>
                 </div>
                 <div class="text-[10px] ${isThisLock ? 'text-amber-300 font-bold' : 'text-slate-400'} flex items-center space-x-1">
@@ -1284,7 +1344,17 @@
       if (mobList) mobList.innerHTML = innerHtml;
 
       // Validations
-      const hasFeatured = !weekCfg.featuredGameId || selectedPicks.some(p => p.gameId === weekCfg.featuredGameId);
+      // Every featured game must be picked; one that kicked off unpicked is a lost slot.
+      // Must-pick groups: at least N from each. Slots a group can no longer fill
+      // (its games kicked off unpicked) are losses, so fewer picks are needed.
+      const groupState = weekGroups(selectedWeek).map(g => {
+        const open = g.games.filter(x => !x.hasStarted || selectedPicks.some(p => p.gameId === x.id)).length;
+        const lost = Math.max(0, g.minPicks - open);
+        const picked = selectedPicks.filter(p => g.games.some(x => x.id === p.gameId)).length;
+        return { ...g, lost, ok: picked >= g.minPicks - lost };
+      });
+      const requiredPicks = 5 - groupState.reduce((n, g) => n + g.lost, 0);
+      const hasFeatured = groupState.every(g => g.ok);
       const mustPickStatus = document.getElementById('slip-must-pick-status');
       const mobMustPickStatus = document.getElementById('mob-slip-must-pick-status');
       const mustPickText = hasFeatured ? 'Included ✓' : 'Missing ✗';
@@ -1325,7 +1395,7 @@
       const btn = document.getElementById('btn-submit-picks');
       const mobBtn = document.getElementById('mob-btn-submit-picks');
       if (!isWeekUnlocked) {
-        const disabledText = 'Week Unlocks Tuesday Midnight ET';
+        const disabledText = 'Week Unlocks Thursday 6:00 AM ET';
         const disabledClass = 'w-full py-3 rounded-xl font-black text-xs uppercase tracking-wider bg-slate-800 text-slate-500 cursor-not-allowed shadow-none';
         if (btn) {
           btn.disabled = true;
@@ -1338,8 +1408,8 @@
           mobBtn.className = disabledClass;
         }
       } else {
-        const canSubmit = selectedPicks.length === 5 && hasFeatured && (isUserBlazing || lockCount === 1);
-        const submitText = canSubmit ? 'Lock In 5 Picks' : 'Select 5 Picks to Submit';
+        const canSubmit = selectedPicks.length === requiredPicks && hasFeatured && (isUserBlazing || lockCount === 1);
+        const submitText = canSubmit ? `Lock In ${requiredPicks} Picks` : `Select ${requiredPicks} Picks to Submit`;
         const submitClass = canSubmit ? 'w-full py-3 rounded-xl font-black text-xs uppercase tracking-wider bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white shadow-lg transition' : 'w-full py-3 rounded-xl font-black text-xs uppercase tracking-wider bg-slate-800 text-slate-500 cursor-not-allowed';
         if (btn) {
           btn.disabled = !canSubmit;
@@ -1358,7 +1428,7 @@
       try {
         const weekStatus = (appState.weekStatuses && appState.weekStatuses[selectedWeek]) || {};
         if (weekStatus.isUnlocked === false) {
-          notify('error', `Cannot submit picks: Week ${selectedWeek} is locked until Tuesday midnight Eastern.`);
+          notify('error', `Cannot submit picks: Week ${selectedWeek} is locked until Thursday 6:00 AM Eastern.`);
           return;
         }
 
@@ -1406,27 +1476,40 @@
       }
     }
 
+    // --- Skoldier of the Year ---
+    function renderStandingsExtras() {
+      const el = document.getElementById('standings-extras');
+      if (!el) return;
+      let html = '';
+
+      if (appSkoldier && appSkoldier.table && appSkoldier.table.length) {
+        const leaders = appSkoldier.leaders.map(r => r.userName).join(' & ');
+        html += `
+          <div class="bg-slate-900 rounded-2xl border border-violet-700/60 p-4 space-y-2">
+            <h3 class="font-black text-violet-300 text-sm">🟣 Skoldier of the Year: ${leaders} (${appSkoldier.leaders[0].count})</h3>
+            <p class="text-xs text-slate-400">From Season O/U picks on the ${appSkoldier.team}, win or lose. A Lock counts 2.</p>
+            <div class="text-xs text-slate-300 font-mono">${appSkoldier.table.slice(0, 5).map(r => `${escHtml(r.userName)} ${r.selection === 'UNDER' ? 'U' : 'O'}${r.locks ? ' LOCK' : ''}`).join(' · ')}</div>
+          </div>`;
+      }
+      el.innerHTML = html;
+    }
+
     // --- Standings Tab ---
     function renderStandingsTab() {
-      const totalPlayers = appState.users.length;
-      let pot = totalPlayers * 25;
-      for (const item of appState.ledger) {
-        if (item.type === 'PERFECT_6_0_BONUS' || item.type === 'SEASON_OU_6_0') pot -= Math.abs(item.amount);
-        if (item.type === 'AWFUL_0_6_PENALTY' || item.type === 'SEASON_OU_0_6') pot += Math.abs(item.amount);
-      }
-      const netPot = Math.max(0, pot);
+      // The Worker computes the pot from the season's buy-in and the ledger.
+      const netPot = appState.pot;
       const potEl = document.getElementById('pot-total-number');
       if (potEl) potEl.innerText = `$${netPot}`;
 
       const tbody = document.getElementById('standings-table-body');
       tbody.innerHTML = appStandings.map(s => `
         <tr class="hover:bg-slate-850/50 transition">
-          <td class="py-3 px-4 font-black ${s.rank === 1 ? 'text-amber-400' : 'text-slate-400'}">#${s.rank}</td>
+          <td class="py-3 px-4 font-black ${s.rank === 1 ? 'text-amber-400' : 'text-slate-400'}">${s.tied ? 'T-' : '#'}${s.rank}</td>
           <td class="py-3 px-4 flex items-center space-x-2">
-            <img src="${s.avatar}" class="w-6 h-6 rounded-full" />
-            <span class="text-slate-200 font-bold">${s.userName}</span>
+            <img src="${escHtml(s.avatar)}" class="w-6 h-6 rounded-full" />
+            <span class="text-slate-200 font-bold">${escHtml(s.userName)}</span>
           </td>
-          <td class="py-3 px-4 font-mono font-bold">${s.wins}-${s.losses}-${s.pushes}</td>
+          <td class="py-3 px-4 font-mono font-bold">${s.wins}-${s.losses}${s.pushes ? `-${s.pushes}` : ''}</td>
           <td class="py-3 px-4 text-amber-400 font-mono">${s.lockWins}-${s.lockLosses}</td>
           <td class="py-3 px-4 text-slate-400 font-mono">${s.seasonOUWins}-${s.seasonOULosses}</td>
           <td class="py-3 px-4">
@@ -1435,6 +1518,8 @@
           <td class="py-3 px-4 text-right font-black text-sm text-white">${s.points > 0 ? '+' : ''}${s.points}</td>
         </tr>
       `).join('');
+
+      renderStandingsExtras();
 
       // Mobile responsive cards for standings
       const mobCards = document.getElementById('standings-mobile-cards');
@@ -1446,12 +1531,12 @@
               <div class="flex items-center justify-between">
                 <div class="flex items-center space-x-2.5">
                   <div class="w-7 h-7 rounded-lg flex items-center justify-center font-black text-xs ${s.rank === 1 ? 'bg-amber-500 text-slate-950 shadow-md' : 'bg-slate-800 text-slate-300'}">
-                    #${s.rank}
+                    ${s.tied ? 'T-' : '#'}${s.rank}
                   </div>
-                  <img src="${s.avatar}" class="w-8 h-8 rounded-full border border-slate-700" />
+                  <img src="${escHtml(s.avatar)}" class="w-8 h-8 rounded-full border border-slate-700" />
                   <div>
                     <div class="flex items-center space-x-1.5">
-                      <span class="font-bold text-sm text-slate-100">${s.userName}</span>
+                      <span class="font-bold text-sm text-slate-100">${escHtml(s.userName)}</span>
                       ${isUser ? '<span class="px-1.5 py-0.2 rounded text-[9px] font-black uppercase bg-rose-600 text-white">YOU</span>' : ''}
                     </div>
                     <span class="text-[10px] text-slate-400 font-mono">${s.blazingWeekUsed ? `🔥 Blazing W${s.blazingWeekUsed}` : 'Blazing: W18 (Def)'}</span>
@@ -1464,7 +1549,7 @@
               <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-slate-800 text-center text-[10px]">
                 <div class="bg-slate-850 p-1.5 rounded-lg border border-slate-800/80">
                   <div class="text-slate-400 font-medium">Record</div>
-                  <div class="font-bold text-slate-200 font-mono">${s.wins}-${s.losses}-${s.pushes}</div>
+                  <div class="font-bold text-slate-200 font-mono">${s.wins}-${s.losses}${s.pushes ? `-${s.pushes}` : ''}</div>
                 </div>
                 <div class="bg-slate-850 p-1.5 rounded-lg border border-slate-800/80">
                   <div class="text-slate-400 font-medium">Locks (±2)</div>
@@ -1483,15 +1568,21 @@
 
     // --- Season O/U Tab ---
     async function renderSeasonOUTab() {
-      const isLocked = appState.seasonOULocked;
+      const ou = appState.seasonOU || {};
+      const ouState = seasonOUState();
       const pill = document.getElementById('season-ou-status-pill');
-      if (isLocked) {
+      if (ouState === 'closed') {
         pill.className = "px-3 py-1.5 rounded-xl border text-xs font-bold bg-rose-950 text-rose-300 border-rose-800";
-        pill.innerText = "🔒 Locked (Auto-Tracking Mathematically)";
-      } else {
+        pill.innerText = "🔒 Closed: tracking results";
+      } else if (ouState === 'open') {
         pill.className = "px-3 py-1.5 rounded-xl border text-xs font-bold bg-emerald-950 text-emerald-300 border-emerald-800";
-        pill.innerText = "🟢 Open for Pre-Season Picks";
+        pill.innerText = `🟢 Open until ${fmtOUTime(ou.closesAt)}`;
+      } else {
+        pill.className = "px-3 py-1.5 rounded-xl border text-xs font-bold bg-slate-800 text-slate-300 border-slate-700";
+        pill.innerText = ou.opensAt ? `⏳ Opens ${fmtOUTime(ou.opensAt)}` : '⏳ Opens 2 days before the first kickoff';
       }
+      renderWinTotalEditor();
+      renderSeasonPickForm();
 
       // Fetch and display all league members' season O/U selections
       try {
@@ -1506,10 +1597,10 @@
               <div class="bg-slate-850 p-4 rounded-2xl border ${isViewer ? 'border-cyan-500/70 bg-gradient-to-r from-slate-850 to-cyan-950/20' : 'border-slate-800'} space-y-3 shadow-lg">
                 <div class="flex items-center justify-between border-b border-slate-800 pb-2">
                   <div class="flex items-center space-x-2.5">
-                    <img src="${u.userAvatar}" class="w-8 h-8 rounded-full border border-slate-700" />
+                    <img src="${escHtml(u.userAvatar)}" class="w-8 h-8 rounded-full border border-slate-700" />
                     <div>
                       <div class="flex items-center space-x-2">
-                        <span class="font-bold text-sm text-slate-100">${u.userName}</span>
+                        <span class="font-bold text-sm text-slate-100">${escHtml(u.userName)}</span>
                         ${isViewer ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase bg-cyan-600 text-white">YOU</span>' : ''}
                       </div>
                       <span class="text-[10px] text-slate-400 font-mono">${u.wins} Clinched • ${u.losses} Eliminated • ${u.pending} Live</span>
@@ -1534,9 +1625,9 @@
                       <div class="p-2.5 rounded-xl border flex flex-col space-y-1.5 text-xs transition ${isWin ? 'bg-emerald-950/35 border-emerald-700/80' : (isLoss ? 'bg-rose-950/35 border-rose-700/80' : 'bg-slate-900 border-slate-800')}">
                         <div class="flex items-center justify-between gap-2">
                           <div class="flex items-center space-x-2 min-w-0">
-                            <img src="${p.teamLogo}" class="w-5 h-5 object-contain shrink-0" />
+                            <img src="${escHtml(p.teamLogo)}" class="w-5 h-5 object-contain shrink-0" />
                             <div class="truncate">
-                              <span class="font-bold ${isWin ? 'text-emerald-200' : (isLoss ? 'text-rose-200' : 'text-slate-200')}">${p.teamName}</span>
+                              <span class="font-bold ${isWin ? 'text-emerald-200' : (isLoss ? 'text-rose-200' : 'text-slate-200')}">${escHtml(p.teamName)}</span>
                               <span class="text-[10px] text-slate-400 font-mono ml-1">(${recStr} • ${remGames}G left)</span>
                             </div>
                           </div>
@@ -1551,7 +1642,7 @@
                           </div>
                         </div>
                         <div class="text-[10px] font-medium flex items-center justify-between ${isWin ? 'text-emerald-400' : (isLoss ? 'text-rose-400' : 'text-slate-400')}">
-                          <span>${p.statusDetail || ''}</span>
+                          <span>${escHtml(p.statusDetail || '')}</span>
                           <span class="font-mono text-[9px] text-slate-500">Max Possible: ${p.maxPossibleWins ?? (p.currentWins + remGames)}W</span>
                         </div>
                       </div>
@@ -1574,24 +1665,149 @@
         const ties = t.currentTies || 0;
         const rem = t.gamesRemaining ?? Math.max(0, 17 - (w + l + ties));
         const maxW = t.maxPossibleWins ?? (w + rem);
-        const overClinched = w > t.winTotalLine;
-        const underClinched = maxW < t.winTotalLine;
+        const hasLine = t.winTotalLine != null;
+        const overClinched = hasLine && w > t.winTotalLine;
+        const underClinched = hasLine && maxW < t.winTotalLine;
         return `
           <div class="bg-slate-850 p-3 rounded-xl border ${overClinched ? 'border-emerald-700/70 bg-emerald-950/15' : (underClinched ? 'border-rose-700/70 bg-rose-950/15' : 'border-slate-800')} flex items-center justify-between">
             <div class="flex items-center space-x-2.5 min-w-0">
-              <img src="${t.logo}" class="w-7 h-7 object-contain shrink-0" />
+              <img src="${escHtml(t.logo)}" class="w-7 h-7 object-contain shrink-0" />
               <div class="min-w-0">
-                <div class="font-bold text-xs text-slate-200 truncate">${t.teamName}</div>
+                <div class="font-bold text-xs text-slate-200 truncate">${escHtml(t.teamName)}</div>
                 <div class="text-[10px] text-slate-400 font-mono">${w}-${l}${ties ? '-' + ties : ''} • ${rem}G left (Max ${maxW}W)</div>
               </div>
             </div>
             <div class="text-right shrink-0 ml-2">
-              <div class="text-xs font-black text-amber-400 font-mono">O/U ${t.winTotalLine}</div>
+              <div class="text-xs font-black text-amber-400 font-mono">O/U ${hasLine ? t.winTotalLine : '—'}</div>
               ${overClinched ? '<div class="text-[9px] text-emerald-400 uppercase font-black">OVER HIT ✓</div>' : (underClinched ? '<div class="text-[9px] text-rose-400 uppercase font-black">UNDER HIT ✓</div>' : '<div class="text-[9px] text-slate-500 uppercase font-semibold">In Play</div>')}
             </div>
           </div>
         `;
       }).join('');
+    }
+
+    function seasonOUState() {
+      const ou = appState.seasonOU || {};
+      if (ou.closed) return 'closed';
+      return ou.opensAt && Date.now() >= new Date(ou.opensAt).getTime() ? 'open' : 'before';
+    }
+    const fmtOUTime = iso => iso ? new Date(iso).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' ET' : '';
+
+    // Commissioner: enter win-total lines (ESPN's API has none). Fixed once O/U picks open.
+    function renderWinTotalEditor() {
+      const box = document.getElementById('season-ou-lines-editor');
+      const signedIn = appState.users.find(u => u.id === signedInUserId);
+      const ou = appState.seasonOU || {};
+      const missing = appState.seasonTeams.filter(t => t.winTotalLine == null).length;
+      // Before picks open every line is editable; after, only blank lines can be filled in, until the first kickoff.
+      const show = signedIn && signedIn.role === 'admin' && (ou.linesEditable || (!ou.closed && missing > 0));
+      box.classList.toggle('hidden', !show);
+      if (!show) return;
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-400">Commissioner: win-total lines</div>
+            <p class="text-[11px] text-slate-400">Enter each team's line (ending in .5). ${ou.linesFixed ? 'Picks are open, so entered lines are fixed; fill in any missing ones before the first kickoff.' : `Lines are fixed when picks open${ou.opensAt ? `, ${fmtOUTime(ou.opensAt)}` : ', 2 days before the first kickoff'}.`}${missing ? ` <span class="text-rose-300 font-bold">${missing} team${missing === 1 ? '' : 's'} still need a line.</span>` : ''}</p>
+          </div>
+          <button onclick="adminSaveWinTotals()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-600 hover:bg-amber-500 text-slate-950">Save lines</button>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
+          ${appState.seasonTeams.map(t => `
+            <label class="flex items-center justify-between gap-1 bg-slate-950 border border-slate-800 rounded-lg px-2 py-1 text-[11px] font-bold text-slate-300">
+              <span>${escHtml(t.abbrev || t.teamId.toUpperCase())}</span>
+              <input data-win-line="${escHtml(t.teamId)}" type="number" step="1" min="0.5" max="16.5" value="${t.winTotalLine ?? ''}" ${ou.linesFixed && t.winTotalLine != null ? 'disabled' : ''} placeholder="—" class="w-14 disabled:opacity-50 bg-slate-900 border border-slate-700 rounded px-1 py-0.5 text-center text-amber-300" />
+            </label>`).join('')}
+        </div>`;
+    }
+
+    async function adminSaveWinTotals() {
+      const lines = {};
+      document.querySelectorAll('[data-win-line]').forEach(el => { lines[el.dataset.winLine] = el.value === '' ? null : Number(el.value); });
+      try {
+        const res = await fetch('/api/admin/win-totals', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ lines }) });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error);
+        notify('success', data.message);
+        await loadLeagueData();
+        await renderSeasonOUTab();
+      } catch (err) {
+        notify('error', err.message || 'Failed to save lines.');
+      }
+    }
+
+    // Player: 5 teams, OVER or UNDER, 1 Lock. Shown only while the window is open.
+    let seasonPickDraft = null;
+    function renderSeasonPickForm() {
+      const box = document.getElementById('season-ou-pick-form');
+      const show = seasonOUState() === 'open';
+      box.classList.toggle('hidden', !show);
+      if (!show) return;
+      if (!seasonPickDraft || seasonPickDraft.userId !== currentUserId) {
+        const mine = appState.seasonPicks.filter(p => p.userId === currentUserId);
+        seasonPickDraft = { userId: currentUserId, picks: Object.fromEntries(mine.map(p => [p.teamId, { selection: p.selection, isLock: p.isLock }])) };
+      }
+      const d = seasonPickDraft.picks;
+      const count = Object.keys(d).length;
+      const locks = Object.values(d).filter(p => p.isLock).length;
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-cyan-400">Your Season O/U picks</div>
+            <p class="text-[11px] text-slate-400">Pick 5 teams, OVER or UNDER, and mark 1 as your Lock. You can change them until ${fmtOUTime(appState.seasonOU.closesAt)}.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-mono ${count === 5 && locks === 1 ? 'text-emerald-300' : 'text-slate-400'}">${count}/5 teams • ${locks}/1 Lock</span>
+            <button onclick="submitSeasonPicks()" ${count === 5 && locks === 1 ? '' : 'disabled'} class="px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 text-white">Submit</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+          ${appState.seasonTeams.filter(t => t.winTotalLine != null).map(t => {
+            const p = d[t.teamId];
+            const id = escHtml(t.teamId);
+            const btn = (sel) => `<button onclick="setSeasonPick('${id}','${sel}')" class="px-1.5 py-0.5 rounded text-[10px] font-black border ${p && p.selection === sel ? (sel === 'OVER' ? 'bg-emerald-600 text-white border-emerald-500' : 'bg-rose-600 text-white border-rose-500') : 'bg-slate-900 text-slate-400 border-slate-700'}">${sel === 'OVER' ? 'O' : 'U'}</button>`;
+            return `
+              <div class="flex items-center justify-between gap-2 bg-slate-950 border ${p ? 'border-cyan-700' : 'border-slate-800'} rounded-lg px-2 py-1.5 text-xs">
+                <span class="font-bold text-slate-200 truncate">${escHtml(t.teamName)} <span class="text-amber-400 font-mono">${t.winTotalLine}</span></span>
+                <span class="flex items-center gap-1 shrink-0">
+                  ${btn('OVER')}${btn('UNDER')}
+                  <button onclick="setSeasonLock('${id}')" ${p ? '' : 'disabled'} title="Lock (counts 2)" class="px-1.5 py-0.5 rounded text-[10px] border ${p && p.isLock ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-900 text-slate-500 border-slate-700'} disabled:opacity-30">🔒</button>
+                </span>
+              </div>`;
+          }).join('')}
+        </div>`;
+    }
+
+    function setSeasonPick(teamId, selection) {
+      const d = seasonPickDraft.picks;
+      if (d[teamId] && d[teamId].selection === selection) delete d[teamId];
+      else if (d[teamId]) d[teamId].selection = selection;
+      else if (Object.keys(d).length >= 5) return notify('error', 'You already have 5 teams. Remove one first.');
+      else d[teamId] = { selection, isLock: false };
+      renderSeasonPickForm();
+    }
+
+    function setSeasonLock(teamId) {
+      const d = seasonPickDraft.picks;
+      if (!d[teamId]) return;
+      const on = !d[teamId].isLock;
+      Object.values(d).forEach(p => { p.isLock = false; });
+      d[teamId].isLock = on;
+      renderSeasonPickForm();
+    }
+
+    async function submitSeasonPicks() {
+      const picks = Object.entries(seasonPickDraft.picks).map(([teamId, p]) => ({ teamId, selection: p.selection, isLock: p.isLock }));
+      try {
+        const res = await fetch('/api/season-picks/submit', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ picks, userId: currentUserId }) });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error);
+        notify('success', data.message);
+        seasonPickDraft = null;
+        await loadLeagueData();
+        await renderSeasonOUTab();
+      } catch (err) {
+        notify('error', err.message || 'Failed to submit picks.');
+      }
     }
 
     // --- Admin Tab ---
@@ -1625,8 +1841,8 @@
               <tr class="hover:bg-slate-850/50 transition">
                 <td class="py-2.5 px-3 flex items-center space-x-2">
                   <span class="font-bold ${p.rank === 1 ? 'text-amber-400' : 'text-slate-500'}">#${p.rank}</span>
-                  <img src="${p.avatar}" class="w-6 h-6 rounded-full border border-slate-700" />
-                  <span class="font-bold text-slate-200">${p.name}</span>
+                  <img src="${escHtml(p.avatar)}" class="w-6 h-6 rounded-full border border-slate-700" />
+                  <span class="font-bold text-slate-200">${escHtml(p.name)}</span>
                 </td>
                 <td class="py-2.5 px-3 font-mono text-slate-300 font-semibold">$${p.buyIn}</td>
                 <td class="py-2.5 px-3 font-mono font-bold ${p.bounties > 0 ? 'text-emerald-400' : 'text-slate-500'}">
@@ -1664,8 +1880,8 @@
                   <div class="flex items-center justify-between">
                     <div class="flex items-center space-x-2">
                       <span class="font-black ${p.rank === 1 ? 'text-amber-400' : 'text-slate-400'}">#${p.rank}</span>
-                      <img src="${p.avatar}" class="w-6 h-6 rounded-full" />
-                      <span class="font-bold text-slate-200">${p.name}</span>
+                      <img src="${escHtml(p.avatar)}" class="w-6 h-6 rounded-full" />
+                      <span class="font-bold text-slate-200">${escHtml(p.name)}</span>
                     </div>
                     <button onclick="adminToggleBuyInPaid('${p.userId}', ${p.buyInPaid})" class="px-2 py-0.5 rounded text-[10px] font-bold ${p.buyInPaid ? 'bg-emerald-950 text-emerald-300 border border-emerald-800' : 'bg-rose-950 text-rose-300 border border-rose-800'}">
                       ${p.buyInPaid ? 'Paid' : 'Unpaid'}
@@ -1727,7 +1943,7 @@
       const curCfg = appState.weeklyConfigs[appState.currentWeek] || {};
       featSelect.innerHTML = `
         <option value="">-- No User (Commissioner Pick) --</option>
-        ${appState.users.map(u => `<option value="${u.id}" ${u.id === curCfg.featuredPickerId ? 'selected' : ''}>${u.name}</option>`).join('')}
+        ${appState.users.map(u => `<option value="${u.id}" ${u.id === curCfg.featuredPickerId ? 'selected' : ''}>${escHtml(u.name)}</option>`).join('')}
       `;
 
       // 18-week chooser grid
@@ -1739,13 +1955,13 @@
             <div class="text-[10px] font-bold text-amber-400">Week ${w}</div>
             <select onchange="adminSetWeekPicker(${w}, this.value)" class="w-full bg-slate-950 border border-slate-700 text-[10px] rounded p-1 text-slate-200">
               <option value="">-- Unassigned --</option>
-              ${appState.users.map(u => `<option value="${u.id}" ${u.id === cfg.featuredPickerId ? 'selected' : ''}>${u.name}</option>`).join('')}
+              ${appState.users.map(u => `<option value="${u.id}" ${u.id === cfg.featuredPickerId ? 'selected' : ''}>${escHtml(u.name)}</option>`).join('')}
             </select>
           </div>
         `;
       }).join('');
 
-      // 18-Week Opening Schedule Grid (Tuesday Midnight ET Rule)
+      // 18-Week Opening Schedule Grid (Thursday Morning ET Rule)
       const unlockGrid = document.getElementById('admin-week-unlock-grid');
       if (unlockGrid && appState.weekStatuses) {
         unlockGrid.innerHTML = Array.from({length: 18}, (_, i) => i + 1).map(w => {
@@ -1763,7 +1979,7 @@
                 </span>
               </div>
               <div class="text-[10px] text-slate-400 truncate" title="${ws.fullFormatted || ''}">
-                ${ws.unlockFormatted || 'Tue 12:00 AM ET'}
+                ${ws.unlockFormatted || 'Thu 6:00 AM ET'}
               </div>
               <button onclick="adminToggleWeekUnlock(${w}, ${isForced})" class="w-full py-1 rounded text-[10px] font-bold transition ${isForced ? 'bg-rose-950 text-rose-300 border border-rose-800 hover:bg-rose-900' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">
                 ${isForced ? 'Reset Auto' : (isUnlocked ? 'Auto Open' : '⚡ Unlock Early')}
@@ -1779,8 +1995,8 @@
         <div class="bg-slate-850 p-3 rounded-xl border border-slate-800 space-y-2">
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-2">
-              <img src="${u.avatar}" class="w-6 h-6 rounded-full" />
-              <span class="text-xs font-bold text-slate-200">${u.name}</span>
+              <img src="${escHtml(u.avatar)}" class="w-6 h-6 rounded-full" />
+              <span class="text-xs font-bold text-slate-200">${escHtml(u.name)}</span>
             </div>
             <span class="text-[10px] font-bold ${u.blazingWeekUsed ? 'text-rose-400' : 'text-slate-500'}">
               ${u.blazingWeekUsed ? `🔥 Week ${u.blazingWeekUsed}` : 'Undeclared (W18)'}
@@ -1797,20 +2013,46 @@
       `).join('');
 
       // Game overrides
+      const weekInput = document.getElementById('new-game-week');
+      if (weekInput && !weekInput.value) weekInput.value = selectedWeek;
       const overrideList = document.getElementById('admin-game-override-list');
       const curGames = appState.games.filter(g => g.week === selectedWeek);
       overrideList.innerHTML = curGames.map(g => `
         <div class="py-2.5 flex items-center justify-between text-xs gap-3">
           <div class="font-bold text-slate-200 min-w-0 truncate">
-            ${g.awayTeam.name} @ ${g.homeTeam.name}
+            ${escHtml(g.awayTeam.name)} @ ${escHtml(g.homeTeam.name)}
+            ${g.source === 'manual' ? '<span class="ml-1 px-1 py-0.5 rounded text-[9px] uppercase bg-violet-950 text-violet-300 border border-violet-800">hand-entered</span>' : ''}
+            ${g.isManualOverride && g.source !== 'manual' ? '<span class="ml-1 px-1 py-0.5 rounded text-[9px] uppercase bg-amber-950 text-amber-300 border border-amber-800">line pinned</span>' : ''}
           </div>
           <div class="flex items-center space-x-2 shrink-0">
             <span class="text-slate-400 font-mono">Home Line:</span>
             <input type="number" step="0.5" value="${g.homeSpread}" onchange="adminUpdateSpread('${g.id}', this.value)" class="w-16 bg-slate-950 border border-slate-700 text-xs rounded px-1.5 py-0.5 text-center font-bold text-amber-300" />
-            <button onclick="adminSimulateGame('${g.id}')" class="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-bold rounded">Sim 28-21</button>
+            <input id="score-away-${g.id}" type="number" min="0" placeholder="Away" value="${g.awayScore ?? ''}" class="w-14 bg-slate-950 border border-slate-700 text-xs rounded px-1.5 py-0.5 text-center" />
+            <input id="score-home-${g.id}" type="number" min="0" placeholder="Home" value="${g.homeScore ?? ''}" class="w-14 bg-slate-950 border border-slate-700 text-xs rounded px-1.5 py-0.5 text-center" />
+            <button onclick="adminSetFinal('${g.id}')" class="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-bold rounded">Set final</button>
+            ${g.source === 'manual' ? `<button onclick="adminRemoveGame('${g.id}')" class="px-2 py-0.5 bg-rose-950 hover:bg-rose-900 text-rose-300 border border-rose-800 text-[10px] font-bold rounded">Remove</button>` : ''}
           </div>
         </div>
       `).join('');
+    }
+
+    async function adminSaveMoneySettings() {
+      const buyIn = document.getElementById('setting-buy-in').value;
+      const bonusAmount = document.getElementById('setting-bonus').value;
+      try {
+        const res = await fetch('/api/admin/season-settings', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ buyIn, bonusAmount })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error);
+        notify('success', 'Season amounts saved.');
+        await loadLeagueData();
+        await renderAdminTab();
+      } catch (err) {
+        notify('error', err.message || 'Failed to save amounts.');
+      }
     }
 
     async function adminToggleBuyInPaid(userId, currentPaid) {
@@ -1941,14 +2183,48 @@
       await loadLeagueData();
     }
 
-    async function adminSimulateGame(gameId) {
-      await fetch('/api/admin/override-game', {
+    async function adminCall(url, options, okMessage) {
+      try {
+        const res = await fetch(url, options);
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error);
+        notify('success', data.message || okMessage);
+        await loadLeagueData();
+        if (activeTab === 'admin') await renderAdminTab();
+      } catch (err) {
+        notify('error', err.message);
+      }
+    }
+
+    async function adminSetFinal(gameId) {
+      const awayScore = document.getElementById(`score-away-${gameId}`).value;
+      const homeScore = document.getElementById(`score-home-${gameId}`).value;
+      if (awayScore === '' || homeScore === '') return notify('error', 'Enter both scores first.');
+      await adminCall('/api/admin/override-game', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ gameId, updates: { status: 'final', homeScore: 28, awayScore: 21 } })
-      });
-      notify('success', 'Game simulated as Final 28-21');
-      await loadLeagueData();
+        body: JSON.stringify({ gameId, updates: { status: 'final', homeScore: Number(homeScore), awayScore: Number(awayScore) } })
+      }, 'Final score saved.');
+    }
+
+    async function adminAddGame() {
+      const kickoff = document.getElementById('new-game-kickoff').value;
+      await adminCall('/api/admin/games', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          week: Number(document.getElementById('new-game-week').value),
+          awayName: document.getElementById('new-game-away').value,
+          homeName: document.getElementById('new-game-home').value,
+          kickoffTime: kickoff ? new Date(kickoff).toISOString() : '',
+          homeSpread: document.getElementById('new-game-spread').value,
+        })
+      }, 'Game added.');
+    }
+
+    async function adminRemoveGame(gameId) {
+      if (!confirm('Remove this game? Any picks on it are cleared and those players will need to re-pick.')) return;
+      await adminCall(`/api/admin/games/${encodeURIComponent(gameId)}`, { method: 'DELETE' }, 'Game removed.');
     }
 
     function toggleAllWeeksPickerSchedule() {
@@ -1957,31 +2233,102 @@
     }
 
     // --- Modals ---
+    // A week's must-pick groups with their games.
+    function weekGroups(week) {
+      const cfg = (appState.weeklyConfigs || {})[week] || {};
+      return (cfg.groups || []).map(g => ({ ...g, games: appState.games.filter(x => x.week === week && x.pickGroup === g.key) }));
+    }
+
+    // Commissioner draft of the week's groups: [{ name, minPicks, gameIds: [] }]
+    let groupDraft = [];
+
     function openFeaturedPickerModal() {
-      const weekGames = appState.games.filter(g => g.week === selectedWeek);
-      const list = document.getElementById('modal-featured-game-list');
-      list.innerHTML = weekGames.map(g => `
-        <button onclick="selectFeaturedGame('${g.id}')" class="w-full p-3 bg-slate-850 hover:bg-slate-800 rounded-xl border border-slate-750 flex items-center justify-between text-xs text-left">
-          <span class="font-bold text-slate-100">${g.awayTeam.name} @ ${g.homeTeam.name}</span>
-          <span class="text-amber-400 font-mono font-bold">${g.homeSpread > 0 ? '+' : ''}${g.homeSpread}</span>
-        </button>
-      `).join('');
+      const me = appState.users.find(u => u.id === signedInUserId);
+      if (me && me.role === 'admin') {
+        groupDraft = weekGroups(selectedWeek).map(g => ({ name: g.name, minPicks: g.minPicks, gameIds: g.games.map(x => x.id) }));
+        if (!groupDraft.length) groupDraft = [{ name: 'Featured game', minPicks: 1, gameIds: [] }];
+        renderGroupEditor();
+      } else {
+        // The week's chooser picks one featured game.
+        const weekGames = appState.games.filter(g => g.week === selectedWeek && !g.hasStarted);
+        document.getElementById('modal-featured-game-list').innerHTML = weekGames.map(g => `
+          <button onclick="selectFeaturedGame('${g.id}')" class="w-full p-3 bg-slate-850 hover:bg-slate-800 rounded-xl border ${g.pickGroup ? 'border-amber-500' : 'border-slate-750'} flex items-center justify-between text-xs text-left">
+            <span class="font-bold text-slate-100">${g.pickGroup ? '⭐ ' : ''}${escHtml(g.awayTeam.name)} @ ${escHtml(g.homeTeam.name)}</span>
+            <span class="text-amber-400 font-mono font-bold">${g.homeSpread == null ? '' : (g.homeSpread > 0 ? '+' : '') + g.homeSpread}</span>
+          </button>`).join('');
+      }
       document.getElementById('modal-featured-game').classList.remove('hidden');
+    }
+
+    function renderGroupEditor() {
+      const weekGames = appState.games.filter(g => g.week === selectedWeek);
+      const groupOf = (id) => groupDraft.findIndex(gr => gr.gameIds.includes(id));
+      const esc = escHtml;
+      document.getElementById('modal-featured-game-list').innerHTML = `
+        <p class="text-[11px] text-slate-400">Each group means "pick at least N of these games". One featured game is a group of one. Thanksgiving-style weeks can have several groups.</p>
+        ${groupDraft.map((gr, n) => `
+          <div class="flex items-center gap-2 text-xs">
+            <input value="${esc(gr.name)}" oninput="groupDraft[${n}].name = this.value" class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-100" placeholder="Group name">
+            <label class="text-slate-400">at least <input type="number" min="1" max="5" value="${gr.minPicks}" oninput="groupDraft[${n}].minPicks = Number(this.value)" class="w-12 bg-slate-950 border border-slate-700 rounded-lg px-1.5 py-1.5 text-slate-100"></label>
+            <button onclick="groupDraft.splice(${n}, 1); renderGroupEditor()" class="text-rose-400 hover:text-rose-300 px-1" title="Remove group">&times;</button>
+          </div>`).join('')}
+        <button onclick="groupDraft.push({ name: 'Group ' + (groupDraft.length + 1), minPicks: 1, gameIds: [] }); renderGroupEditor()" class="text-xs font-bold text-amber-400 hover:text-amber-300">+ Add group</button>
+        <div class="space-y-1.5 border-t border-slate-800 pt-2">
+          ${weekGames.map(g => `
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="text-slate-200">${escHtml(g.awayTeam.name)} @ ${escHtml(g.homeTeam.name)}${g.hasStarted ? ' <span class="text-slate-500">(started)</span>' : ''}</span>
+              <select onchange="assignGroup('${g.id}', Number(this.value))" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-slate-100">
+                <option value="-1">Not required</option>
+                ${groupDraft.map((gr, n) => `<option value="${n}" ${groupOf(g.id) === n ? 'selected' : ''}>${esc(gr.name)}</option>`).join('')}
+              </select>
+            </div>`).join('')}
+        </div>
+        <button onclick="saveGroups()" class="w-full py-2 rounded-xl text-xs font-black uppercase bg-amber-500 hover:bg-amber-400 text-slate-950">Save must-pick games</button>`;
+    }
+
+    function assignGroup(gameId, n) {
+      for (const gr of groupDraft) gr.gameIds = gr.gameIds.filter(id => id !== gameId);
+      if (n >= 0) groupDraft[n].gameIds.push(gameId);
+    }
+
+    async function saveGroups() {
+      const groups = groupDraft.filter(gr => gr.gameIds.length);
+      try {
+        const res = await fetch('/api/admin/pick-groups', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ week: selectedWeek, groups })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error);
+        notify('success', data.message);
+        closeFeaturedPickerModal();
+        await loadLeagueData();
+      } catch (err) {
+        notify('error', err.message);
+      }
     }
 
     function closeFeaturedPickerModal() {
       document.getElementById('modal-featured-game').classList.add('hidden');
     }
 
+    // The week's chooser picks one featured game.
     async function selectFeaturedGame(gameId) {
-      await fetch('/api/featured-game', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ week: selectedWeek, gameId })
-      });
-      closeFeaturedPickerModal();
-      notify('success', 'Must-pick featured game updated!');
-      await loadLeagueData();
+      try {
+        const res = await fetch('/api/featured-game', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ week: selectedWeek, gameId })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error);
+        notify('success', data.message);
+        closeFeaturedPickerModal();
+        await loadLeagueData();
+      } catch (err) {
+        notify('error', err.message);
+      }
     }
 
     function toggleRulesModal(open) {

@@ -9,7 +9,7 @@
   "users": [
     {
       "id": "usr_admin",
-      "name": "Alex Khalil",
+      "name": "Commissioner",
       "email": "commissioner@example.com",
       "role": "admin",
       "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
@@ -12091,7 +12091,7 @@
       "result": "pending",
       "pointsAwarded": 0,
       "submittedAt": "2026-09-01T12:00:00Z",
-      "statusDetail": "Live • Needs 6W in 9G left"
+      "statusDetail": "Live \u2022 Needs 6W in 9G left"
     },
     {
       "id": "sp_admin_2",
@@ -12103,7 +12103,7 @@
       "result": "pending",
       "pointsAwarded": 0,
       "submittedAt": "2026-09-01T12:00:00Z",
-      "statusDetail": "Live • Needs 5W in 9G left"
+      "statusDetail": "Live \u2022 Needs 5W in 9G left"
     },
     {
       "id": "sp_admin_3",
@@ -12115,7 +12115,7 @@
       "result": "pending",
       "pointsAwarded": 0,
       "submittedAt": "2026-09-01T12:00:00Z",
-      "statusDetail": "Live • Max 2 more W allowed in 9G left"
+      "statusDetail": "Live \u2022 Max 2 more W allowed in 9G left"
     },
     {
       "id": "sp_admin_4",
@@ -12139,7 +12139,7 @@
       "result": "pending",
       "pointsAwarded": 0,
       "submittedAt": "2026-09-01T12:00:00Z",
-      "statusDetail": "Live • Needs 8W in 8G left"
+      "statusDetail": "Live \u2022 Needs 8W in 8G left"
     },
     {
       "id": "sp_dave_1",
@@ -12163,7 +12163,7 @@
       "result": "pending",
       "pointsAwarded": 0,
       "submittedAt": "2026-09-01T14:15:00Z",
-      "statusDetail": "Live • Needs 4W in 8G left"
+      "statusDetail": "Live \u2022 Needs 4W in 8G left"
     },
     {
       "id": "sp_dave_3",
@@ -12175,7 +12175,7 @@
       "result": "pending",
       "pointsAwarded": 0,
       "submittedAt": "2026-09-01T14:15:00Z",
-      "statusDetail": "Live • Needs 7W in 9G left"
+      "statusDetail": "Live \u2022 Needs 7W in 9G left"
     },
     {
       "id": "sp_dave_4",
@@ -12199,7 +12199,7 @@
       "result": "pending",
       "pointsAwarded": 0,
       "submittedAt": "2026-09-01T14:15:00Z",
-      "statusDetail": "Live • Max 1 more W allowed in 9G left"
+      "statusDetail": "Live \u2022 Max 1 more W allowed in 9G left"
     },
     {
       "id": "sp_sarah_1",
@@ -12211,7 +12211,7 @@
       "result": "pending",
       "pointsAwarded": 0,
       "submittedAt": "2026-09-02T09:30:00Z",
-      "statusDetail": "Live • Needs 5W in 9G left"
+      "statusDetail": "Live \u2022 Needs 5W in 9G left"
     },
     {
       "id": "sp_sarah_2",
@@ -12223,7 +12223,7 @@
       "result": "pending",
       "pointsAwarded": 0,
       "submittedAt": "2026-09-02T09:30:00Z",
-      "statusDetail": "Live • Needs 4W in 9G left"
+      "statusDetail": "Live \u2022 Needs 4W in 9G left"
     },
     {
       "id": "sp_sarah_3",
@@ -12235,7 +12235,7 @@
       "result": "pending",
       "pointsAwarded": 0,
       "submittedAt": "2026-09-02T09:30:00Z",
-      "statusDetail": "Live • Needs 5W in 9G left"
+      "statusDetail": "Live \u2022 Needs 5W in 9G left"
     },
     {
       "id": "sp_sarah_4",
@@ -12247,7 +12247,7 @@
       "result": "pending",
       "pointsAwarded": 0,
       "submittedAt": "2026-09-02T09:30:00Z",
-      "statusDetail": "Live • Max 2 more W allowed in 8G left"
+      "statusDetail": "Live \u2022 Max 2 more W allowed in 8G left"
     },
     {
       "id": "sp_sarah_5",
@@ -12259,7 +12259,7 @@
       "result": "pending",
       "pointsAwarded": 0,
       "submittedAt": "2026-09-02T09:30:00Z",
-      "statusDetail": "Live • Max 5 more W allowed in 9G left"
+      "statusDetail": "Live \u2022 Max 5 more W allowed in 9G left"
     },
     {
       "id": "sp_marcus_1",
@@ -12271,7 +12271,7 @@
       "result": "pending",
       "pointsAwarded": 0,
       "submittedAt": "2026-09-02T16:00:00Z",
-      "statusDetail": "Live • Needs 6W in 8G left"
+      "statusDetail": "Live \u2022 Needs 6W in 8G left"
     },
     {
       "id": "sp_marcus_2",
@@ -12283,7 +12283,7 @@
       "result": "pending",
       "pointsAwarded": 0,
       "submittedAt": "2026-09-02T16:00:00Z",
-      "statusDetail": "Live • Needs 4W in 8G left"
+      "statusDetail": "Live \u2022 Needs 4W in 8G left"
     },
     {
       "id": "sp_marcus_3",
@@ -12295,7 +12295,7 @@
       "result": "pending",
       "pointsAwarded": 0,
       "submittedAt": "2026-09-02T16:00:00Z",
-      "statusDetail": "Live • Needs 9W in 9G left"
+      "statusDetail": "Live \u2022 Needs 9W in 9G left"
     },
     {
       "id": "sp_marcus_4",
@@ -12307,7 +12307,7 @@
       "result": "pending",
       "pointsAwarded": 0,
       "submittedAt": "2026-09-02T16:00:00Z",
-      "statusDetail": "Live • Max 4 more W allowed in 8G left"
+      "statusDetail": "Live \u2022 Max 4 more W allowed in 8G left"
     },
     {
       "id": "sp_marcus_5",
@@ -12319,7 +12319,7 @@
       "result": "pending",
       "pointsAwarded": 0,
       "submittedAt": "2026-09-02T16:00:00Z",
-      "statusDetail": "Live • Max 4 more W allowed in 9G left"
+      "statusDetail": "Live \u2022 Max 4 more W allowed in 9G left"
     },
     {
       "id": "sp_mike_1",
@@ -12331,7 +12331,7 @@
       "result": "pending",
       "pointsAwarded": 0,
       "submittedAt": "2026-09-03T11:00:00Z",
-      "statusDetail": "Live • Needs 2W in 8G left"
+      "statusDetail": "Live \u2022 Needs 2W in 8G left"
     },
     {
       "id": "sp_mike_2",
@@ -12343,7 +12343,7 @@
       "result": "pending",
       "pointsAwarded": 0,
       "submittedAt": "2026-09-03T11:00:00Z",
-      "statusDetail": "Live • Needs 7W in 8G left"
+      "statusDetail": "Live \u2022 Needs 7W in 8G left"
     },
     {
       "id": "sp_mike_3",
@@ -12355,7 +12355,7 @@
       "result": "pending",
       "pointsAwarded": 0,
       "submittedAt": "2026-09-03T11:00:00Z",
-      "statusDetail": "Live • Needs 8W in 8G left"
+      "statusDetail": "Live \u2022 Needs 8W in 8G left"
     },
     {
       "id": "sp_mike_4",
@@ -12367,7 +12367,7 @@
       "result": "pending",
       "pointsAwarded": 0,
       "submittedAt": "2026-09-03T11:00:00Z",
-      "statusDetail": "Live • Max 4 more W allowed in 9G left"
+      "statusDetail": "Live \u2022 Max 4 more W allowed in 9G left"
     },
     {
       "id": "sp_mike_5",
@@ -12379,7 +12379,7 @@
       "result": "pending",
       "pointsAwarded": 0,
       "submittedAt": "2026-09-03T11:00:00Z",
-      "statusDetail": "Live • Max 6 more W allowed in 8G left"
+      "statusDetail": "Live \u2022 Max 6 more W allowed in 8G left"
     },
     {
       "id": "sp_chloe_1",
@@ -12391,7 +12391,7 @@
       "result": "pending",
       "pointsAwarded": 0,
       "submittedAt": "2026-09-03T15:45:00Z",
-      "statusDetail": "Live • Needs 6W in 9G left"
+      "statusDetail": "Live \u2022 Needs 6W in 9G left"
     },
     {
       "id": "sp_chloe_2",
@@ -12415,7 +12415,7 @@
       "result": "pending",
       "pointsAwarded": 0,
       "submittedAt": "2026-09-03T15:45:00Z",
-      "statusDetail": "Live • Needs 5W in 9G left"
+      "statusDetail": "Live \u2022 Needs 5W in 9G left"
     },
     {
       "id": "sp_chloe_4",
@@ -12427,7 +12427,7 @@
       "result": "pending",
       "pointsAwarded": 0,
       "submittedAt": "2026-09-03T15:45:00Z",
-      "statusDetail": "Live • Max 2 more W allowed in 9G left"
+      "statusDetail": "Live \u2022 Max 2 more W allowed in 9G left"
     },
     {
       "id": "sp_chloe_5",
@@ -12442,375 +12442,6 @@
       "statusDetail": "Mathematically Eliminated (5W > 4.5)"
     }
   ],
-  "ledger": [
-    {
-      "id": "ledg_1",
-      "userId": "usr_admin",
-      "userName": "Alex Khalil",
-      "type": "BUY_IN",
-      "amount": 25,
-      "description": "$25 Season Buy-in received",
-      "date": "2026-08-15"
-    },
-    {
-      "id": "ledg_2",
-      "userId": "usr_dave",
-      "userName": "Dave Miller",
-      "type": "BUY_IN",
-      "amount": 25,
-      "description": "$25 Season Buy-in received",
-      "date": "2026-08-16"
-    },
-    {
-      "id": "ledg_3",
-      "userId": "usr_sarah",
-      "userName": "Sarah Jenkins",
-      "type": "BUY_IN",
-      "amount": 25,
-      "description": "$25 Season Buy-in received",
-      "date": "2026-08-17"
-    },
-    {
-      "id": "ledg_4",
-      "userId": "usr_marcus",
-      "userName": "Marcus Vance",
-      "type": "BUY_IN",
-      "amount": 25,
-      "description": "$25 Season Buy-in received",
-      "date": "2026-08-17"
-    },
-    {
-      "id": "ledg_5",
-      "userId": "usr_mike",
-      "userName": "Mike Peterson",
-      "type": "BUY_IN",
-      "amount": 25,
-      "description": "$25 Season Buy-in received",
-      "date": "2026-08-18"
-    },
-    {
-      "id": "ledg_6",
-      "userId": "usr_chloe",
-      "userName": "Chloe Rivera",
-      "type": "BUY_IN",
-      "amount": 25,
-      "description": "$25 Season Buy-in received",
-      "date": "2026-08-19"
-    },
-    {
-      "id": "ledg_7",
-      "userId": "usr_dave",
-      "userName": "Dave Miller",
-      "week": 2,
-      "type": "PERFECT_6_0_BONUS",
-      "amount": -5,
-      "description": "🔥 Perfect 6-0 Week 2! +$5 bonus to Dave (deducted from pot)",
-      "date": "2026-09-15"
-    },
-    {
-      "id": "ledg_8",
-      "userId": "usr_mike",
-      "userName": "Mike Peterson",
-      "week": 3,
-      "type": "AWFUL_0_6_PENALTY",
-      "amount": 5,
-      "description": "💀 Awful 0-6 Week 3 penalty (+$5 added into pot)",
-      "date": "2026-09-22"
-    },
-    {
-      "id": "ledg_auto_06_usr_sarah_w1",
-      "userId": "usr_sarah",
-      "userName": "Sarah Jenkins",
-      "week": 1,
-      "type": "AWFUL_0_6_PENALTY",
-      "amount": 5,
-      "description": "💀 Awful Week 1 (0-5) Penalty: $5 automatically added to pot",
-      "date": "2026-11-12"
-    },
-    {
-      "id": "ledg_auto_60_usr_sarah_w7",
-      "userId": "usr_sarah",
-      "userName": "Sarah Jenkins",
-      "week": 7,
-      "type": "PERFECT_6_0_BONUS",
-      "amount": -5,
-      "description": "🔥 Perfect Week 7 (5-0)! +$5 cash bounty automatically awarded",
-      "date": "2026-11-12"
-    },
-    {
-      "id": "ledg_auto_60_usr_marcus_w1",
-      "userId": "usr_marcus",
-      "userName": "Marcus Vance",
-      "week": 1,
-      "type": "PERFECT_6_0_BONUS",
-      "amount": -5,
-      "description": "🔥 Perfect Week 1 (5-0)! +$5 cash bounty automatically awarded",
-      "date": "2026-11-12"
-    },
-    {
-      "id": "ledg_auto_06_usr_marcus_w7",
-      "userId": "usr_marcus",
-      "userName": "Marcus Vance",
-      "week": 7,
-      "type": "AWFUL_0_6_PENALTY",
-      "amount": 5,
-      "description": "💀 Awful Week 7 (0-5) Penalty: $5 automatically added to pot",
-      "date": "2026-11-12"
-    },
-    {
-      "id": "ledg_auto_60_usr_mike_w7",
-      "userId": "usr_mike",
-      "userName": "Mike Peterson",
-      "week": 7,
-      "type": "PERFECT_6_0_BONUS",
-      "amount": -5,
-      "description": "🔥 Perfect Week 7 (5-0)! +$5 cash bounty automatically awarded",
-      "date": "2026-11-12"
-    },
-    {
-      "id": "ledg_auto_60_usr_chloe_w6",
-      "userId": "usr_chloe",
-      "userName": "Chloe Rivera",
-      "week": 6,
-      "type": "PERFECT_6_0_BONUS",
-      "amount": -5,
-      "description": "🔥 Perfect Week 6 (5-0)! +$5 cash bounty automatically awarded",
-      "date": "2026-11-12"
-    }
-  ],
-  "pastSeasons": [
-    {
-      "seasonYear": 2025,
-      "champion": {
-        "userId": "usr_admin",
-        "userName": "Alex Khalil",
-        "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
-        "totalPoints": 34,
-        "record": "58-32 (Lock: 14-4)",
-        "payout": 150
-      },
-      "totalPot": 300,
-      "archivedAt": "2026-02-10T12:00:00.000Z",
-      "standings": [
-        {
-          "rank": 1,
-          "userId": "usr_admin",
-          "user": {
-            "id": "usr_admin",
-            "name": "Alex Khalil",
-            "email": "commissioner@example.com",
-            "role": "admin",
-            "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
-            "blazingWeekUsed": null,
-            "buyInPaid": true,
-            "createdAt": "2026-08-15T00:00:00.000Z"
-          },
-          "totalPoints": 34,
-          "wins": 58,
-          "losses": 32,
-          "pushes": 0,
-          "winPct": ".644",
-          "lockWins": 14,
-          "lockLosses": 4,
-          "lockPushes": 0,
-          "lockRecordDisplay": "14-4 (78%)",
-          "blazingWeek": 12,
-          "seasonOUPicksCount": 5,
-          "perfectWeeksCount": 2,
-          "awfulWeeksCount": 0,
-          "netBonusPenalty": 10,
-          "projectedPayout": 150
-        },
-        {
-          "rank": 2,
-          "userId": "usr_dave",
-          "user": {
-            "id": "usr_dave",
-            "name": "Dave Miller",
-            "email": "dave.miller@example.com",
-            "role": "player",
-            "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
-            "blazingWeekUsed": 3,
-            "buyInPaid": true,
-            "createdAt": "2026-08-16T00:00:00.000Z"
-          },
-          "totalPoints": 28,
-          "wins": 52,
-          "losses": 38,
-          "pushes": 0,
-          "winPct": ".578",
-          "lockWins": 12,
-          "lockLosses": 6,
-          "lockPushes": 0,
-          "lockRecordDisplay": "12-6 (67%)",
-          "blazingWeek": 7,
-          "seasonOUPicksCount": 5,
-          "perfectWeeksCount": 1,
-          "awfulWeeksCount": 0,
-          "netBonusPenalty": 5,
-          "projectedPayout": 75
-        },
-        {
-          "rank": 3,
-          "userId": "usr_sarah",
-          "user": {
-            "id": "usr_sarah",
-            "name": "Sarah Jenkins",
-            "email": "sarah.j@example.com",
-            "role": "player",
-            "avatar": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80",
-            "blazingWeekUsed": null,
-            "buyInPaid": true,
-            "createdAt": "2026-08-17T00:00:00.000Z"
-          },
-          "totalPoints": 22,
-          "wins": 48,
-          "losses": 42,
-          "pushes": 0,
-          "winPct": ".533",
-          "lockWins": 10,
-          "lockLosses": 8,
-          "lockPushes": 0,
-          "lockRecordDisplay": "10-8 (56%)",
-          "blazingWeek": 14,
-          "seasonOUPicksCount": 5,
-          "perfectWeeksCount": 0,
-          "awfulWeeksCount": 0,
-          "netBonusPenalty": 0,
-          "projectedPayout": 38
-        },
-        {
-          "rank": 4,
-          "userId": "usr_marcus",
-          "user": {
-            "id": "usr_marcus",
-            "name": "Marcus Vance",
-            "email": "mvance@example.com",
-            "role": "player",
-            "avatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80",
-            "blazingWeekUsed": null,
-            "buyInPaid": true,
-            "createdAt": "2026-08-17T00:00:00.000Z"
-          },
-          "totalPoints": 16,
-          "wins": 45,
-          "losses": 45,
-          "pushes": 0,
-          "winPct": ".500",
-          "lockWins": 9,
-          "lockLosses": 9,
-          "lockPushes": 0,
-          "lockRecordDisplay": "9-9 (50%)",
-          "blazingWeek": 9,
-          "seasonOUPicksCount": 5,
-          "perfectWeeksCount": 0,
-          "awfulWeeksCount": 1,
-          "netBonusPenalty": -5,
-          "projectedPayout": 23
-        },
-        {
-          "rank": 5,
-          "userId": "usr_mike",
-          "user": {
-            "id": "usr_mike",
-            "name": "Mike Peterson",
-            "email": "mikep@example.com",
-            "role": "player",
-            "avatar": "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=150&auto=format&fit=crop&q=80",
-            "blazingWeekUsed": 4,
-            "buyInPaid": false,
-            "createdAt": "2026-08-18T00:00:00.000Z"
-          },
-          "totalPoints": 10,
-          "wins": 41,
-          "losses": 49,
-          "pushes": 0,
-          "winPct": ".456",
-          "lockWins": 7,
-          "lockLosses": 11,
-          "lockPushes": 0,
-          "lockRecordDisplay": "7-11 (39%)",
-          "blazingWeek": 18,
-          "seasonOUPicksCount": 5,
-          "perfectWeeksCount": 0,
-          "awfulWeeksCount": 2,
-          "netBonusPenalty": -10,
-          "projectedPayout": 14
-        }
-      ]
-    },
-    {
-      "seasonYear": 2024,
-      "champion": {
-        "userId": "usr_dave",
-        "userName": "Dave Miller",
-        "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
-        "totalPoints": 31,
-        "record": "55-35 (Lock: 13-5)",
-        "payout": 138
-      },
-      "totalPot": 275,
-      "archivedAt": "2025-02-11T12:00:00.000Z",
-      "standings": [
-        {
-          "rank": 1,
-          "userId": "usr_dave",
-          "user": {
-            "id": "usr_dave",
-            "name": "Dave Miller",
-            "email": "dave.miller@example.com",
-            "role": "player",
-            "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
-            "blazingWeekUsed": 3,
-            "buyInPaid": true,
-            "createdAt": "2026-08-16T00:00:00.000Z"
-          },
-          "totalPoints": 31,
-          "wins": 55,
-          "losses": 35,
-          "pushes": 0,
-          "winPct": ".611",
-          "lockWins": 13,
-          "lockLosses": 5,
-          "lockPushes": 0,
-          "lockRecordDisplay": "13-5 (72%)",
-          "blazingWeek": 8,
-          "seasonOUPicksCount": 5,
-          "perfectWeeksCount": 1,
-          "awfulWeeksCount": 0,
-          "netBonusPenalty": 5,
-          "projectedPayout": 138
-        },
-        {
-          "rank": 2,
-          "userId": "usr_admin",
-          "user": {
-            "id": "usr_admin",
-            "name": "Alex Khalil",
-            "email": "commissioner@example.com",
-            "role": "admin",
-            "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
-            "blazingWeekUsed": null,
-            "buyInPaid": true,
-            "createdAt": "2026-08-15T00:00:00.000Z"
-          },
-          "totalPoints": 26,
-          "wins": 51,
-          "losses": 39,
-          "pushes": 0,
-          "winPct": ".567",
-          "lockWins": 11,
-          "lockLosses": 7,
-          "lockPushes": 0,
-          "lockRecordDisplay": "11-7 (61%)",
-          "blazingWeek": 10,
-          "seasonOUPicksCount": 5,
-          "perfectWeeksCount": 0,
-          "awfulWeeksCount": 0,
-          "netBonusPenalty": 0,
-          "projectedPayout": 69
-        }
-      ]
-    }
-  ]
+  "ledger": [],
+  "pastSeasons": []
 }

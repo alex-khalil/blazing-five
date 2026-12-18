@@ -1,0 +1,22 @@
+{
+  "dropPicks": [
+    {
+      "week": 10,
+      "player": "Trey",
+      "team": "Baltimore Ravens",
+      "why": "6 picks in the sheet; the commissioner set his week to 3-3 (dropping either non-Lock loss gives the same record)"
+    }
+  ],
+  "sheetErrors": {
+    "why": "Where the sheet's hand tally differs from the app's grading, the app is right. import:check accepts exactly these differences.",
+    "diffs": [
+      "week 10 Trey: sheet 2-4 app 3-3",
+      "Trey overall: sheet 44-44 app 45-43",
+      "Trey +/-: sheet 0 app 2",
+      "Phil Lock: sheet 12-8 app 11-8",
+      "Ross Lock: sheet 10-9 app 11-8",
+      "Big O Lock: sheet 9-9 app 10-9",
+      "Treyton Lock: sheet 8-11 app 9-10"
+    ]
+  }
+}
