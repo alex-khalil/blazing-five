@@ -1,0 +1,47 @@
+# Checks every pull request and every push to main. Needs no secrets.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  WRANGLER_SEND_METRICS: "false"
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Rules tests
+        run: npm test
+
+      - name: Build the Worker (no deploy)
+        run: npx wrangler deploy --dry-run --outdir dist
+
+      - name: Apply the D1 migrations to a local database
+        run: npm run db:migrate:local
+
+      - name: Load the sample league into it
+        run: npm run db:seed:local

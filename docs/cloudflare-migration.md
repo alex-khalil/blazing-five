@@ -151,6 +151,10 @@ These need the owner's Cloudflare account. Nothing here was deployed.
 8. Copy the app's **AUD tag** and your team domain into `wrangler.toml` `[vars]`,
    then deploy again.
 9. Check the result: open the site in a private window, get the PIN, and confirm `/api/me` returns you.
+10. Optional, automatic deploys: create a Cloudflare API token (Workers Scripts: Edit, D1: Edit).
+    In GitHub (Settings → Secrets and variables → Actions) add the secrets `CLOUDFLARE_API_TOKEN`
+    and `CLOUDFLARE_ACCOUNT_ID`, and the variable `DEPLOY_ENABLED` = `true`. From then on, every
+    push to `main` runs the migrations and deploys (`.github/workflows/deploy.yml`).
 
 ## Local development
 

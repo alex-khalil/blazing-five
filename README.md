@@ -19,7 +19,7 @@ nothing to pay for.
 - [Deploying](#deploying)
 - [Running a season](#running-a-season)
 - [Importing a season from the sheet](#importing-a-season-from-the-sheet)
-- [Testing](#testing)
+- [Testing](#testing) (and CI)
 - [League rules](#league-rules)
 - [Cost and limits](#cost-and-limits)
 - [More documentation](#more-documentation)
@@ -63,8 +63,14 @@ Browser ──► Cloudflare Access (one-time PIN, allow-list of player emails)
 
 ### Prerequisites
 
-- Node.js 20 or later
+- Node.js 26 (the version in `.nvmrc`; `nvm use` picks it up) with npm 11.10 or later
 - A Cloudflare account, for deploying only. Local development needs no account.
+
+`.npmrc` makes npm install only package versions published at least 7 days ago
+(`min-release-age=7`), so a hijacked release has time to be caught before it reaches this
+repo. It also refuses to install on an older Node or npm (`engine-strict`), which would
+silently ignore that rule. To take a newer release sooner, pass
+`--min-release-age=0` to that one install.
 
 ### Run it locally
 
@@ -191,6 +197,17 @@ npm run import:check # optional: needs import:espn and import:build first
 
 The tests cover grading, Locks and Blazing Weeks, must-pick groups, missed picks, line
 freezes, the pick windows, bounties, payouts and ties, Season O/U and Skoldier of the Year.
+
+### CI and deploys
+
+GitHub Actions runs `.github/workflows/ci.yml` on every pull request and every push to
+`main`: install, typecheck, tests, a Worker build that doesn't deploy, and the D1
+migrations plus the sample league on a local database. It needs no secrets.
+
+`.github/workflows/deploy.yml` applies the migrations and deploys on every push to `main`,
+or when run by hand. It stays off until the repo has the `CLOUDFLARE_API_TOKEN` and
+`CLOUDFLARE_ACCOUNT_ID` secrets and the variable `DEPLOY_ENABLED` set to `true`
+(Settings → Secrets and variables → Actions).
 
 ## League rules
 
