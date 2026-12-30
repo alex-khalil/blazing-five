@@ -1,6 +1,7 @@
 // Loads the prototype's JSON into the Worker's League shape, the same mapping
 // scripts/fixture-to-sql.mjs applies on the way into D1.
 import { readFileSync } from 'node:fs';
+import { URL } from 'node:url';
 import type { League } from '../src/rules/types';
 
 export function loadFixture(): League {

@@ -3,6 +3,7 @@
 // record, overall record and Lock record, graded by the app's rules.
 // Opt-in: `npm run import:check` after `npm run import:build`.
 import { existsSync, readFileSync } from 'node:fs';
+import { URL } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { regradeLeague, scoredPicks } from '../src/rules/grading';
 import { computeStandings } from '../src/rules/standings';

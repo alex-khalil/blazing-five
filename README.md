@@ -63,8 +63,14 @@ Browser ──► Cloudflare Access (one-time PIN, allow-list of player emails)
 
 ### Prerequisites
 
-- Node.js 20 or later
+- Node.js 26 (the version in `.nvmrc`; `nvm use` picks it up) with npm 11.10 or later
 - A Cloudflare account, for deploying only. Local development needs no account.
+
+`.npmrc` makes npm install only package versions published at least 7 days ago
+(`min-release-age=7`), so a hijacked release has time to be caught before it reaches this
+repo. It also refuses to install on an older Node or npm (`engine-strict`), which would
+silently ignore that rule. To take a newer release sooner, pass
+`--min-release-age=0` to that one install.
 
 ### Run it locally
 
