@@ -19,7 +19,7 @@ nothing to pay for.
 - [Deploying](#deploying)
 - [Running a season](#running-a-season)
 - [Importing a season from the sheet](#importing-a-season-from-the-sheet)
-- [Testing](#testing)
+- [Testing](#testing) (and CI)
 - [League rules](#league-rules)
 - [Cost and limits](#cost-and-limits)
 - [More documentation](#more-documentation)
@@ -191,6 +191,17 @@ npm run import:check # optional: needs import:espn and import:build first
 
 The tests cover grading, Locks and Blazing Weeks, must-pick groups, missed picks, line
 freezes, the pick windows, bounties, payouts and ties, Season O/U and Skoldier of the Year.
+
+### CI and deploys
+
+GitHub Actions runs `.github/workflows/ci.yml` on every pull request and every push to
+`main`: install, typecheck, tests, a Worker build that doesn't deploy, and the D1
+migrations plus the sample league on a local database. It needs no secrets.
+
+`.github/workflows/deploy.yml` applies the migrations and deploys on every push to `main`,
+or when run by hand. It stays off until the repo has the `CLOUDFLARE_API_TOKEN` and
+`CLOUDFLARE_ACCOUNT_ID` secrets and the variable `DEPLOY_ENABLED` set to `true`
+(Settings → Secrets and variables → Actions).
 
 ## League rules
 
