@@ -1,12 +1,30 @@
 {
-  "name": "blazing-5-nfl-pickem",
+  "name": "blazing-five",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "dev": "node server.ts",
-    "build": "node server.ts --build",
-    "start": "node server.ts",
-    "lint": "node server.ts --build"
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p test",
+    "test": "vitest run",
+    "db:migrate:local": "wrangler d1 migrations apply blazing5 --local",
+    "db:migrate:remote": "wrangler d1 migrations apply blazing5 --remote",
+    "db:seed:local": "node scripts/fixture-to-sql.mjs data/blazing5-league.json > .wrangler/dev-seed.sql && wrangler d1 execute blazing5 --local --file .wrangler/dev-seed.sql",
+    "import:espn": "node scripts/fetch-espn.mjs 2026 data/import/2026-27 .wrangler/import/espn",
+    "import:build": "node scripts/import-sheet.mjs data/import/2026-27 .wrangler/import/espn .wrangler/import",
+    "import:check": "IMPORT_CHECK=1 vitest run test/import.test.ts",
+    "import:local": "wrangler d1 execute blazing5 --local --file .wrangler/import/import.sql",
+    "import:remote": "wrangler d1 execute blazing5 --remote --file .wrangler/import/import.sql"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261216.1",
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.175.0"
   }
 }
